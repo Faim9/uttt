@@ -1,5 +1,5 @@
 import { legalMoves, parseMove, replay, type ServerMessage } from '@uttt/core';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
@@ -934,6 +934,59 @@ test('shared links get previews: a title, a description and a board image', asyn
   expect(await page('/game/nonexist')).toContain('<title>UTTT · Ultimate Tic-Tac-Toe</title>');
   expect(await page('/analysis?moves=9-9+bad')).toContain('og:title" content="UTTT · Ultimate');
   expect(await page('/@%3Cscript%3E')).not.toContain('<script>');
+});
+
+test('search engines find the pages there are, and get a 404 for the rest', async () => {
+  const webRoot = mkdtempSync(join(tmpdir(), 'uttt-web-'));
+  writeFileSync(join(webRoot, '200.html'), '<html><head><title>UTTT</title></head></html>');
+  const app = await buildApp({
+    store: new Store(':memory:'),
+    webRoot,
+    publicUrl: 'https://uttt.test',
+  });
+  apps.push(app);
+  await signedUp(app, 'alice', { verify: false });
+  const get = (url: string) => app.inject({ url, headers: HEADERS });
+
+  expect((await get('/robots.txt')).body).toContain('Sitemap: https://uttt.test/sitemap.xml');
+  const sitemap = (await get('/sitemap.xml')).body;
+  const listed = [...sitemap.matchAll(/<loc>([^<]+)/g)].map(([, url]) => url);
+  expect(listed).toContain('https://uttt.test/learn');
+  const titles = new Set<string | undefined>();
+  for (const url of listed) {
+    const response = await get(new URL(url).pathname);
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toContain(`<link rel="canonical" href="${url}" />`);
+    titles.add(response.body.match(/<title>([^<]*)/)?.[1]);
+  }
+  expect(titles.size).toBe(listed.length);
+
+  // Every page of the web app is known to the server, so none is a 404 by mistake.
+  const routes = readdirSync(join(import.meta.dirname, '../../web/src/routes'), {
+    withFileTypes: true,
+  });
+  for (const { name } of routes.filter(
+    (entry) => entry.isDirectory() && !entry.name.includes('['),
+  )) {
+    if (['game', 'challenge'].includes(name)) continue; // Only with an id.
+    expect([name, (await get(`/${name}`)).statusCode]).toEqual([name, 200]);
+  }
+  expect((await get('/@alice')).statusCode).toBe(200);
+  expect((await get('/learn/?ref=x')).body).toContain(
+    'rel="canonical" href="https://uttt.test/learn"',
+  );
+  expect((await get('/puzzles?id=1&x=2')).body).toContain('href="https://uttt.test/puzzles?id=1"');
+  for (const url of [
+    '/old.html',
+    '/learn/more',
+    '/@nobody',
+    '/game/nonexist',
+    '/puzzles?id=99999',
+  ]) {
+    const response = await get(url);
+    expect([url, response.statusCode]).toEqual([url, 404]);
+    expect(response.body).not.toContain('canonical');
+  }
 });
 
 test('correspondence games wait for an opponent, and email whoever is away when it is their move', async () => {

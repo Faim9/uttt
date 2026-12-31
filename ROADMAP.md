@@ -137,6 +137,9 @@ After that, the owner sets priorities:
 - **Link previews:** shared links (Reddit, Discord, WhatsApp...) show a title, a description and a picture of
   the board: games (players, result), puzzles, profiles (ratings), tournaments, challenges, and analysis
   positions. The server fills in the Open Graph tags and draws the board as a PNG itself (no image library).
+- **Search engines:** a title and description per page, a sitemap, the rules as plain text for crawlers that
+  don't run the app, and a 404 for pages that don't exist. That last one matters: a previous owner of the
+  domain filled it with spam pages, which search engines only forget once they're gone.
 - **Look and feel:** the home page is the lobby (one click on a time control starts pairing, like lichess),
   in a 3×3 grid of tiles (six time controls, then a friend, the computer, and days per move); beside it, the strongest live game
   (or the last one played) and the daily puzzle as boards you click to watch or solve. Newcomers get a

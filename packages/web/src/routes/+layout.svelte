@@ -37,6 +37,12 @@
     { href: '/learn', label: 'nav.learn' },
   ] as const;
 
+  /** Search engines run the app, so pages in the menu say what they are, as the server's titles do. */
+  const title = $derived.by(() => {
+    const link = links.find(({ href }) => href !== '/' && href === page.url.pathname);
+    return link ? t(link.label) : 'UTTT';
+  });
+
   /** Classic follows the system's light or dark mode; the others are fixed looks. See app.css. */
   const THEMES = ['classic', 'playful', 'notebook', 'arcade'] as const;
   let theme = $state('classic');
@@ -98,8 +104,7 @@
   }
 </script>
 
-<!-- Shared links open with their own title (the server's link preview); in the app, it's the site's. -->
-<svelte:head><title>UTTT · Ultimate Tic-Tac-Toe</title></svelte:head>
+<svelte:head><title>{title} · Ultimate Tic-Tac-Toe</title></svelte:head>
 
 <header>
   <nav>

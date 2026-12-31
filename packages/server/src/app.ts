@@ -121,7 +121,7 @@ export async function buildApp({
   await app.register(puzzleRoutes(services));
   await app.register(correspondenceRoutes(services));
   await app.register(apiRoutes(store, hub));
-  await app.register(previewRoutes());
+  await app.register(previewRoutes(publicUrl));
 
   // Open connections per visitor address, capped so one visitor can't exhaust the server's memory.
   const socketsPerIp = new Map<string, number>();
@@ -158,11 +158,14 @@ export async function buildApp({
     // Every page is the app's one page, with the link preview for its address filled in.
     const appPage = readFileSync(join(webRoot, '200.html'), 'utf8');
     const preview = linkPreview(store, hub, publicUrl);
-    app.setNotFoundHandler((request, reply) =>
-      request.url.startsWith('/api/')
-        ? reply.code(404).send({ error: 'Not found' })
-        : reply.type('text/html').send(preview(appPage, request.url)),
-    );
+    app.setNotFoundHandler((request, reply) => {
+      if (request.url.startsWith('/api/')) return reply.code(404).send({ error: 'Not found' });
+      const { found, html } = preview(appPage, request.url);
+      return reply
+        .code(found ? 200 : 404)
+        .type('text/html')
+        .send(html);
+    });
   }
 
   return app;
