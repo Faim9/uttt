@@ -65,9 +65,9 @@
     <ul class="codes">
       {#each recoveryCodes as recoveryCode (recoveryCode)}<li>{recoveryCode}</li>{/each}
     </ul>
-    <button class="button primary" onclick={() => (recoveryCodes = null)}
-      >{t('twoFactor.saved')}</button
-    >
+    <button class="button primary" onclick={() => (recoveryCodes = null)}>
+      {t('twoFactor.saved')}
+    </button>
   {:else if enabled}
     <p>{t('twoFactor.on')}</p>
     <form onsubmit={disable}>

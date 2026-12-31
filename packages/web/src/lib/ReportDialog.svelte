@@ -59,9 +59,9 @@
       </label>
       {#if error}<p class="error" role="alert">{error}</p>{/if}
       <div class="actions">
-        <button type="button" class="button" onclick={() => dialog.close()}
-          >{t('common.cancel')}</button
-        >
+        <button type="button" class="button" onclick={() => dialog.close()}>
+          {t('common.cancel')}
+        </button>
         <button class="button primary">{t('report.send')}</button>
       </div>
     </form>

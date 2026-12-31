@@ -99,9 +99,9 @@
         {@const [before, after] = around('tournament.signIn', 'link')}
         <p>{before}<a href="/login">{t('nav.signIn')}</a>{after}</p>
       {:else if !joined || paused}
-        <button class="button primary" onclick={join}
-          >{t(joined ? 'tournament.resume' : 'tournament.join')}</button
-        >
+        <button class="button primary" onclick={join}>
+          {t(joined ? 'tournament.resume' : 'tournament.join')}
+        </button>
       {:else}
         <p class="waiting" role="status">
           {t(phase === 'upcoming' ? 'tournament.youreIn' : 'tournament.waiting')}
@@ -122,9 +122,9 @@
         <table>
           <thead>
             <tr>
-              <th>#</th><th>{t('leaderboard.player')}</th><th>{t('tournament.points')}</th><th
-                >{t('history.title')}</th
-              ><th></th>
+              <th>#</th><th>{t('leaderboard.player')}</th><th>{t('tournament.points')}</th><th>
+                {t('history.title')}
+              </th><th></th>
             </tr>
           </thead>
           <tbody>

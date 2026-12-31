@@ -104,8 +104,9 @@
             <span class="result {game.outcome ? outcomeFor(game, side) : ''}">
               {t(game.outcome ? `history.${outcomeFor(game, side)}` : 'history.playing')}
             </span>
-            <span>{t('game.vs', { name: playerName(game.players[side === 'x' ? 'o' : 'x']) })}</span
-            >
+            <span>
+              {t('game.vs', { name: playerName(game.players[side === 'x' ? 'o' : 'x']) })}
+            </span>
             <span class="muted">{new Date(game.createdAt).toLocaleDateString()}</span>
             <span class="muted details">
               {timeControlName(game.timeControl)} · {game.rated ? 'rated' : 'casual'} ·
@@ -116,9 +117,9 @@
       {/each}
     </ul>
     {#if next !== null}
-      <button class="button more" disabled={loading} onclick={() => load(next)}
-        >{t('history.more')}</button
-      >
+      <button class="button more" disabled={loading} onclick={() => load(next)}>
+        {t('history.more')}
+      </button>
     {/if}
   {/if}
 </section>

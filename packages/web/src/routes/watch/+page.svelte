@@ -49,11 +49,9 @@
     {#each games as game (game.id)}
       <GameCard {game} {now} {receivedAt}>
         <p class="details">
-          <span class="muted"
-            >{timeControlName(game.timeControl)} · {t(
-              game.rated ? 'game.rated' : 'game.casual',
-            )}</span
-          >
+          <span class="muted">
+            {timeControlName(game.timeControl)} · {t(game.rated ? 'game.rated' : 'game.casual')}
+          </span>
           <a href="/game/{game.id}">{t('nav.watch')}</a>
         </p>
       </GameCard>

@@ -217,9 +217,9 @@
       {#if engineOn && analysis}
         <p>
           <strong>X {Math.round(analysis.winChance * 100)}%</strong>
-          <span class="muted"
-            >· {t('analysis.playouts', { k: Math.round(analysis.playouts / 1000) })}</span
-          >
+          <span class="muted">
+            · {t('analysis.playouts', { k: Math.round(analysis.playouts / 1000) })}
+          </span>
         </p>
         <p class="pv">{analysis.pv.map(formatMove).join(' ')}</p>
       {/if}
@@ -229,35 +229,41 @@
       <h2>{t('game.moves')}</h2>
       <MoveTree {tree} judge={(node) => review?.of(node)?.judgement ?? null} />
       <div class="controls">
-        <button class="button" aria-label={t('analysis.first')} onclick={() => tree.toStart()}
-          >⏮</button
-        >
-        <button class="button" aria-label={t('analysis.previous')} onclick={() => tree.back()}
-          >◀</button
-        >
-        <button class="button" aria-label={t('analysis.next')} onclick={() => tree.forward()}
-          >▶</button
-        >
-        <button class="button" aria-label={t('analysis.last')} onclick={() => tree.toEnd()}
-          >⏭</button
-        >
+        <button class="button" aria-label={t('analysis.first')} onclick={() => tree.toStart()}>
+          ⏮
+        </button>
+        <button class="button" aria-label={t('analysis.previous')} onclick={() => tree.back()}>
+          ◀
+        </button>
+        <button class="button" aria-label={t('analysis.next')} onclick={() => tree.forward()}>
+          ▶
+        </button>
+        <button class="button" aria-label={t('analysis.last')} onclick={() => tree.toEnd()}>
+          ⏭
+        </button>
         <button
           class="button primary"
           disabled={tree.root.children.length === 0}
-          onclick={startReview}>{t(review ? 'analysis.reviewAgain' : 'game.review')}</button
+          onclick={startReview}
         >
+          {t(review ? 'analysis.reviewAgain' : 'game.review')}
+        </button>
       </div>
       <div class="controls">
         <button
           class="button"
           disabled={!tree.current.parent}
-          onclick={() => tree.promote(tree.current)}>{t('analysis.promote')}</button
+          onclick={() => tree.promote(tree.current)}
         >
+          {t('analysis.promote')}
+        </button>
         <button
           class="button"
           disabled={!tree.current.parent}
-          onclick={() => tree.delete(tree.current)}>{t('analysis.delete')}</button
+          onclick={() => tree.delete(tree.current)}
         >
+          {t('analysis.delete')}
+        </button>
       </div>
     </section>
 
@@ -280,17 +286,18 @@
         placeholder={t('analysis.paste')}
         aria-label={t('analysis.pasteLabel')}></textarea>
       <div class="controls">
-        <button class="button primary" disabled={!importText.trim()} onclick={load}
-          >{t('analysis.load')}</button
-        >
-        <button class="button" onclick={() => setTree(new GameTree())}
-          >{t('analysis.newBoard')}</button
-        >
+        <button class="button primary" disabled={!importText.trim()} onclick={load}>
+          {t('analysis.load')}
+        </button>
+        <button class="button" onclick={() => setTree(new GameTree())}>
+          {t('analysis.newBoard')}
+        </button>
         <a
           class="button"
           href="/editor?{new URLSearchParams({ position: formatPosition(position) })}"
-          >{t('analysis.editor')}</a
         >
+          {t('analysis.editor')}
+        </a>
       </div>
     </section>
   </div>

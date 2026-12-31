@@ -82,9 +82,9 @@
     <p>{t(stored ? 'friend.sendStored' : 'friend.send')}</p>
     <div class="row">
       <input readonly value={link} aria-label={t('friend.link')} />
-      <button class="button primary" onclick={copy}
-        >{t(copied ? 'common.copied' : 'common.copy')}</button
-      >
+      <button class="button primary" onclick={copy}>
+        {t(copied ? 'common.copied' : 'common.copy')}
+      </button>
     </div>
     {#if !stored}<p class="muted waiting">{t('friend.waiting')}</p>{/if}
   {:else}
@@ -101,9 +101,9 @@
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   {/if}
   <div class="actions">
-    <button class="button" onclick={() => dialog.close()}
-      >{t(link && !stored ? 'challenge.cancel' : 'common.close')}</button
-    >
+    <button class="button" onclick={() => dialog.close()}>
+      {t(link && !stored ? 'challenge.cancel' : 'common.close')}
+    </button>
     {#if !link}
       <button
         class="button primary"

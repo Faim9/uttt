@@ -83,9 +83,9 @@
           <button class="button" onclick={() => relate('unblock')}>{t('profile.unblock')}</button>
         {:else}
           {#if profile.online && !profile.closed}
-            <button class="button primary" onclick={() => challenge?.open()}
-              >{t('profile.challenge')}</button
-            >
+            <button class="button primary" onclick={() => challenge?.open()}>
+              {t('profile.challenge')}
+            </button>
           {/if}
           <button
             class="button"
@@ -112,9 +112,9 @@
       <button class="card rating" aria-pressed={graphed === kind} onclick={() => (graphed = kind)}>
         <h2>{kindName(kind)}</h2>
         <strong>{rating.rating}{rating.provisional ? '?' : ''}</strong>
-        <span class="muted"
-          >{tn(kind === 'puzzle' ? 'profile.puzzles' : 'profile.games', rating.games)}</span
-        >
+        <span class="muted">
+          {tn(kind === 'puzzle' ? 'profile.puzzles' : 'profile.games', rating.games)}
+        </span>
       </button>
     {/each}
   </div>

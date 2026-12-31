@@ -59,8 +59,10 @@
             type="button"
             class="button"
             aria-pressed={kind === value}
-            onclick={() => (kind = value)}>{t(`feedback.kind.${value}`)}</button
+            onclick={() => (kind = value)}
           >
+            {t(`feedback.kind.${value}`)}
+          </button>
         {/each}
       </div>
       <label>

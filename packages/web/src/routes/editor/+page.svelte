@@ -71,8 +71,9 @@
             class="button"
             aria-pressed={tool === value}
             onclick={() => (tool = value as keyof typeof TOOLS)}
-            >{value === 'erase' ? t('editor.erase') : label}</button
           >
+            {value === 'erase' ? t('editor.erase') : label}
+          </button>
         {/each}
       </div>
       <label>
@@ -101,9 +102,9 @@
         {#if problem}
           <button class="button primary" disabled>{t('puzzle.analyze')}</button>
         {:else}
-          <a class="button primary" href="/analysis?{new URLSearchParams({ position: text })}"
-            >{t('puzzle.analyze')}</a
-          >
+          <a class="button primary" href="/analysis?{new URLSearchParams({ position: text })}">
+            {t('puzzle.analyze')}
+          </a>
         {/if}
         <button class="button" onclick={clear}>{t('editor.clear')}</button>
       </div>

@@ -90,13 +90,13 @@
       <ul>
         {#each lists.games as game (game.id)}
           <li>
-            <a href="/game/{game.id}"
-              >{t('game.vs', { name: game.opponent ?? t('game.anonymous') })}</a
-            >
+            <a href="/game/{game.id}">
+              {t('game.vs', { name: game.opponent ?? t('game.anonymous') })}
+            </a>
             {#if game.yourTurn}
-              <strong class="turn"
-                >{t('corr.yourMove', { time: formatClock(game.timeLeft) })}</strong
-              >
+              <strong class="turn">
+                {t('corr.yourMove', { time: formatClock(game.timeLeft) })}
+              </strong>
             {:else}
               <span class="muted">{t('corr.theirMove')}</span>
             {/if}
@@ -114,17 +114,19 @@
               <a href="/@{challenge.username}">{challenge.username}</a>
               <span class="muted">{challenge.rating}{challenge.provisional ? '?' : ''}</span>
             </span>
-            <span class="muted"
-              >{timeControlName(challenge.timeControl)} · {t(
+            <span class="muted">
+              {timeControlName(challenge.timeControl)} · {t(
                 challenge.rated ? 'game.ratedLower' : 'game.casualLower',
-              )}</span
-            >
+              )}
+            </span>
             {#if session.user}
               <button
                 class="button"
                 disabled={!socket.connected}
-                onclick={() => accept(challenge.id)}>{t('common.accept')}</button
+                onclick={() => accept(challenge.id)}
               >
+                {t('common.accept')}
+              </button>
             {/if}
           </li>
         {/each}
@@ -143,9 +145,9 @@
                 )}
                 · {t(challenge.listed ? 'corr.waitingOpponent' : 'corr.byLink')}
               </span>
-              <button class="button" onclick={() => cancel(challenge.id)}
-                >{t('common.cancel')}</button
-              >
+              <button class="button" onclick={() => cancel(challenge.id)}>
+                {t('common.cancel')}
+              </button>
             </li>
           {/each}
         </ul>

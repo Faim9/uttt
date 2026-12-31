@@ -107,9 +107,9 @@
             {t('computer.takeBack')}
           </button>
           {#if position.outcome}
-            <a class="button primary" href={analysisLink(moves, { review: true })}
-              >{t('game.review')}</a
-            >
+            <a class="button primary" href={analysisLink(moves, { review: true })}>
+              {t('game.review')}
+            </a>
           {:else}
             <a class="button" href={analysisLink(moves)}>{t('puzzle.analyze')}</a>
           {/if}

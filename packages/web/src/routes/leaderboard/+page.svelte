@@ -41,12 +41,12 @@
 <h1>{t('nav.leaderboard')}</h1>
 
 <div class="tabs" role="group" aria-label={t('leaderboard.who')}>
-  <button class="button" class:primary={!bots} onclick={() => (bots = false)}
-    >{t('leaderboard.people')}</button
-  >
-  <button class="button" class:primary={bots} onclick={() => (bots = true)}
-    >{t('leaderboard.bots')}</button
-  >
+  <button class="button" class:primary={!bots} onclick={() => (bots = false)}>
+    {t('leaderboard.people')}
+  </button>
+  <button class="button" class:primary={bots} onclick={() => (bots = true)}>
+    {t('leaderboard.bots')}
+  </button>
 </div>
 
 {#if bots}
@@ -61,15 +61,17 @@
           <li>
             <a href="/@{bot.username}">{bot.username}</a>
             <span class="bot-tag">BOT</span>
-            <span class="muted"
-              >{t('category.blitz')} {bot.blitz} · {t('category.bullet')} {bot.bullet}</span
-            >
+            <span class="muted">
+              {t('category.blitz')}
+              {bot.blitz} · {t('category.bullet')}
+              {bot.bullet}
+            </span>
             {#if bot.playing}
               <span class="muted">{t('leaderboard.playing')}</span>
             {:else if session.user}
-              <button class="button" onclick={() => challenge(bot.username)}
-                >{t('profile.challenge')}</button
-              >
+              <button class="button" onclick={() => challenge(bot.username)}>
+                {t('profile.challenge')}
+              </button>
             {/if}
           </li>
         {/each}
@@ -87,8 +89,10 @@
       class:primary={tab === category}
       role="tab"
       aria-selected={tab === category}
-      onclick={() => (category = tab)}>{t(`category.${tab}`)}</button
+      onclick={() => (category = tab)}
     >
+      {t(`category.${tab}`)}
+    </button>
   {/each}
 </div>
 
@@ -101,9 +105,9 @@
     <table>
       <thead>
         <tr>
-          <th>#</th><th>{t('leaderboard.player')}</th><th>{t('graph.ratingColumn')}</th><th
-            >{t('history.title')}</th
-          >
+          <th>#</th><th>{t('leaderboard.player')}</th><th>{t('graph.ratingColumn')}</th><th>
+            {t('history.title')}
+          </th>
         </tr>
       </thead>
       <tbody>

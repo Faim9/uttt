@@ -70,9 +70,9 @@
       <p><strong>{t('bots.newToken')}</strong></p>
       <div class="row">
         <input readonly value={token} aria-label={t('bots.token')} />
-        <button class="button primary" onclick={copy}
-          >{t(copied ? 'common.copied' : 'common.copy')}</button
-        >
+        <button class="button primary" onclick={copy}>
+          {t(copied ? 'common.copied' : 'common.copy')}
+        </button>
       </div>
     {/if}
     <div class="actions">
@@ -84,8 +84,9 @@
           class="button"
           onclick={() =>
             run(() => api('POST', '/api/account/token/revoke').then(() => (token = '')))}
-          >{t('bots.revoke')}</button
         >
+          {t('bots.revoke')}
+        </button>
       {/if}
     </div>
   {/if}

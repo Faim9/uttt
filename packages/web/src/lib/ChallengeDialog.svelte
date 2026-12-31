@@ -80,9 +80,9 @@
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   {/if}
   <div class="actions">
-    <button class="button" onclick={() => dialog.close()}
-      >{t(status === 'waiting' ? 'challenge.cancel' : 'common.close')}</button
-    >
+    <button class="button" onclick={() => dialog.close()}>
+      {t(status === 'waiting' ? 'challenge.cancel' : 'common.close')}
+    </button>
     {#if status !== 'waiting'}
       <button
         class="button primary"

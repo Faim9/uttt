@@ -225,20 +225,20 @@
               <button class="button" onclick={() => act('abort')}>{t('game.abort')}</button>
             {:else if confirmingResign}
               <span class="confirm">{t('game.resignConfirm')}</span>
-              <button class="button primary" onclick={() => act('resign')}
-                >{t('game.resignYes')}</button
-              >
-              <button class="button" onclick={() => (confirmingResign = false)}
-                >{t('common.cancel')}</button
-              >
+              <button class="button primary" onclick={() => act('resign')}>
+                {t('game.resignYes')}
+              </button>
+              <button class="button" onclick={() => (confirmingResign = false)}>
+                {t('common.cancel')}
+              </button>
             {:else}
-              <button class="button" onclick={() => (confirmingResign = true)}
-                >{t('game.resign')}</button
-              >
+              <button class="button" onclick={() => (confirmingResign = true)}>
+                {t('game.resign')}
+              </button>
               {#if game.drawOffer === other(you)}
-                <button class="button primary" onclick={() => act('draw')}
-                  >{t('game.acceptDraw')}</button
-                >
+                <button class="button primary" onclick={() => act('draw')}>
+                  {t('game.acceptDraw')}
+                </button>
               {:else}
                 <button
                   class="button"
@@ -260,11 +260,12 @@
                 <p class="muted">{t('game.claimIn', { s: Math.ceil(claimIn / 1000) })}</p>
               {:else}
                 <div class="actions">
-                  <button class="button primary" onclick={() => claim('win')}
-                    >{t('game.claimWin')}</button
-                  >
-                  <button class="button" onclick={() => claim('draw')}>{t('game.claimDraw')}</button
-                  >
+                  <button class="button primary" onclick={() => claim('win')}>
+                    {t('game.claimWin')}
+                  </button>
+                  <button class="button" onclick={() => claim('draw')}>
+                    {t('game.claimDraw')}
+                  </button>
                 </div>
               {/if}
             </div>
@@ -275,9 +276,9 @@
               <p class="offer">{t('game.backSoon')}</p>
             {/if}
             <div class="actions">
-              <a class="button primary" href="/tournaments/{game.tournamentId}"
-                >{t('game.backToTournament')}</a
-              >
+              <a class="button primary" href="/tournaments/{game.tournamentId}">
+                {t('game.backToTournament')}
+              </a>
               {#if !stayHere}
                 <button class="button" onclick={() => (stayHere = true)}>{t('game.stay')}</button>
               {/if}
@@ -288,20 +289,20 @@
             {/if}
             <div class="actions">
               {#if rematchBy === other(you)}
-                <button class="button primary" onclick={() => act('rematch')}
-                  >{t('game.acceptRematch')}</button
-                >
-                <button class="button" onclick={() => act('cancelRematch')}
-                  >{t('common.decline')}</button
-                >
+                <button class="button primary" onclick={() => act('rematch')}>
+                  {t('game.acceptRematch')}
+                </button>
+                <button class="button" onclick={() => act('cancelRematch')}>
+                  {t('common.decline')}
+                </button>
               {:else if rematchBy === you}
-                <button class="button" onclick={() => act('cancelRematch')}
-                  >{t('game.cancelRematch')}</button
-                >
+                <button class="button" onclick={() => act('cancelRematch')}>
+                  {t('game.cancelRematch')}
+                </button>
               {:else}
-                <button class="button primary" onclick={() => act('rematch')}
-                  >{t('game.rematch')}</button
-                >
+                <button class="button primary" onclick={() => act('rematch')}>
+                  {t('game.rematch')}
+                </button>
               {/if}
               <a class="button" href={newOpponentLink ?? '/'}>
                 {t(newOpponentLink ? 'game.newOpponent' : 'game.newGame')}
@@ -328,22 +329,22 @@
         <div class="moves">
           {#each moves as move, i (i)}
             {#if i % 2 === 0}<span class="muted">{i / 2 + 1}.</span>{/if}
-            <button class="move" class:current={i + 1 === ply} onclick={() => view(i + 1)}
-              >{formatMove(move)}</button
-            >
+            <button class="move" class:current={i + 1 === ply} onclick={() => view(i + 1)}>
+              {formatMove(move)}
+            </button>
           {/each}
         </div>
         <div class="steps">
           <button class="button" aria-label={t('analysis.first')} onclick={() => view(0)}>⏮</button>
-          <button class="button" aria-label={t('analysis.previous')} onclick={() => view(ply - 1)}
-            >◀</button
-          >
-          <button class="button" aria-label={t('analysis.next')} onclick={() => view(ply + 1)}
-            >▶</button
-          >
-          <button class="button" aria-label={t('analysis.last')} onclick={() => view(moves.length)}
-            >⏭</button
-          >
+          <button class="button" aria-label={t('analysis.previous')} onclick={() => view(ply - 1)}>
+            ◀
+          </button>
+          <button class="button" aria-label={t('analysis.next')} onclick={() => view(ply + 1)}>
+            ▶
+          </button>
+          <button class="button" aria-label={t('analysis.last')} onclick={() => view(moves.length)}>
+            ⏭
+          </button>
         </div>
         {#if viewing !== null && active}
           <p class="muted">

@@ -266,9 +266,9 @@
           {@const [start, rest] = around('puzzle.signUp', 'signUp')}
           {@const [middle, end] = rest.split('{signIn}')}
           <p>
-            {start}<a href="/signup">{t('nav.signUp')}</a>{middle}<a href="/login"
-              >{t('nav.signIn')}</a
-            >{end}
+            {start}<a href="/signup">{t('nav.signUp')}</a>{middle}<a href="/login">
+              {t('nav.signIn')}
+            </a>{end}
           </p>
         {/if}
         {#if finished}

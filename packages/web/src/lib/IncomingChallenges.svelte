@@ -45,12 +45,12 @@
           · {t('incoming.youPlay', { side: yourSide(challenge) })}
         </p>
         <div class="actions">
-          <button class="button primary" onclick={() => answer(challenge, true)}
-            >{t('common.accept')}</button
-          >
-          <button class="button" onclick={() => answer(challenge, false)}
-            >{t('common.decline')}</button
-          >
+          <button class="button primary" onclick={() => answer(challenge, true)}>
+            {t('common.accept')}
+          </button>
+          <button class="button" onclick={() => answer(challenge, false)}>
+            {t('common.decline')}
+          </button>
         </div>
       </div>
     {/each}

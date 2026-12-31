@@ -48,8 +48,10 @@
     <button
       class="button primary"
       disabled={!socket.connected}
-      onclick={() => socket.send({ type: 'acceptChallenge', id })}>{t('common.accept')}</button
+      onclick={() => socket.send({ type: 'acceptChallenge', id })}
     >
+      {t('common.accept')}
+    </button>
     <a class="button" href="/">{t('common.decline')}</a>
   {/if}
   {#if error}

@@ -109,8 +109,9 @@
     {@const [start, rest] = around('auth.agree', 'terms')}
     {@const [middle, end] = rest.split('{privacy}')}
     <p class="muted">
-      {start}<a href="/terms">{t('auth.terms')}</a>{middle}<a href="/privacy">{t('auth.privacy')}</a
-      >{end}
+      {start}<a href="/terms">{t('auth.terms')}</a>{middle}<a href="/privacy">
+        {t('auth.privacy')}
+      </a>{end}
     </p>
   {/if}
 </form>
