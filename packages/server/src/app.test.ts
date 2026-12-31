@@ -711,6 +711,40 @@ test('following shows who is online and what they are playing', async () => {
   expect((await alice.request('GET', '/api/following')).json()).toHaveLength(1);
 });
 
+test('the community page lists accounts, newest first, with who is online', async () => {
+  const app = await newApp();
+  await signedUp(app, 'alice');
+  const bob = await signedUp(app, 'Bob');
+  await newBot(app, 'robo');
+  const list = async (query = '') =>
+    (await app.inject({ method: 'GET', url: `/api/players${query}` })).json();
+
+  const { players, next } = await list();
+  expect(players.map((player: { username: string }) => player.username)).toEqual([
+    'robo',
+    'Bob',
+    'alice',
+  ]);
+  expect(next).toBeNull();
+  // Exactly these fields: nothing private, like the email address.
+  expect(players[2]).toEqual({
+    username: 'alice',
+    bot: false,
+    createdAt: expect.any(String),
+    games: 0,
+    online: false,
+    gameId: null,
+  });
+  expect((await list('?online=true')).players).toEqual([]);
+
+  const { gameId } = await pair(bob, await visitor(app));
+  expect((await list('?online=true')).players).toMatchObject([
+    { username: 'Bob', games: 1, online: true, gameId },
+  ]);
+  expect((await list('?search=OB')).players).toHaveLength(2);
+  expect((await list('?search=%25')).players).toEqual([]);
+});
+
 test('blocked players are never paired, and blocking ends follows', async () => {
   const app = await newApp();
   const [alice, bob] = [await signedUp(app, 'alice'), await signedUp(app, 'bob')];

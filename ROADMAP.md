@@ -81,6 +81,8 @@ After that, the owner sets priorities:
 - **Community:** follow players (follower counts; a "Following" card on the home page shows who's online and
   links to their games), block players (never paired, no challenges or rematches; ends follows), and rating
   graphs per category on profiles (history recorded per rated game, backfilled from past games).
+- **Community page:** everyone with an account, people and bots, newest first, with a search and an
+  "online now" filter; shows when each joined, how many games they've played, and a link to watch a live game.
 - **Arena tournaments:** any player with a confirmed email schedules one (name, time control, start within a
   week, length, rated; at most two coming up at once) and can cancel it before it starts; admins schedule the
   official ones, the only ones featured in the lobby, and can cancel any. Players with an

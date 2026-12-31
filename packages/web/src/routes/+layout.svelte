@@ -33,6 +33,7 @@
     { href: '/computer', label: 'nav.computer' },
     { href: '/analysis', label: 'nav.analysis' },
     { href: '/leaderboard', label: 'nav.leaderboard' },
+    { href: '/community', label: 'nav.community' },
     { href: '/learn', label: 'nav.learn' },
   ] as const;
 
@@ -276,7 +277,8 @@
 
   .links {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
   }
 
   .account .button.primary {

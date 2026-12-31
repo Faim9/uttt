@@ -7,7 +7,7 @@
   {#if i18n.language !== 'en'}<p class="muted" lang={i18n.language}>
       <em>{t('legal.english')}</em>
     </p>{/if}
-  <p class="muted">Last updated October 2026.</p>
+  <p class="muted">Last updated December 2026.</p>
 
   <p>
     UTTT is a free, non-commercial site run by an individual (Faim9). We collect as little as we
@@ -22,7 +22,8 @@
     </li>
     <li>
       <strong>Your games and ratings.</strong> These are public: anyone can see your profile, games, and
-      ratings, as on any chess site.
+      ratings, as on any chess site. The Community page lists every player, with when they joined and
+      whether they're online.
     </li>
     <li>
       <strong>Your signed-in devices:</strong> the browser and system name (e.g. "Firefox on Linux") and

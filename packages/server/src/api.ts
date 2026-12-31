@@ -22,6 +22,12 @@ const GamesQuery = z.object({
     .optional(),
 });
 
+const PlayersQuery = z.object({
+  search: z.string().trim().max(20).optional(),
+  online: z.literal('true').optional(),
+  before: GamesQuery.shape.before,
+});
+
 /** Read-only REST endpoints. Everything that changes a game goes through the WebSocket hub. */
 export const apiRoutes =
   (store: Store, hub: Hub): FastifyPluginAsync =>
@@ -30,6 +36,17 @@ export const apiRoutes =
     app.get('/api/health', async () => {
       store.ping();
       return { ok: true };
+    });
+
+    /** Everyone with an account, for the community page (see `Store.players`). */
+    app.get('/api/players', async (request) => {
+      const { online, ...filters } = PlayersQuery.parse(request.query);
+      const ids = online && hub.onlineUserIds();
+      const { players, next } = store.players({ ...filters, ids });
+      return {
+        players: players.map(({ id, ...player }) => ({ ...player, ...hub.status(id) })),
+        next,
+      };
     });
 
     app.get('/api/users/:name', async (request, reply) => {

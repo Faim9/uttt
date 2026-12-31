@@ -12,6 +12,7 @@ const en = {
   'nav.computer': 'Computer',
   'nav.analysis': 'Analysis',
   'nav.leaderboard': 'Leaderboard',
+  'nav.community': 'Community',
   'nav.learn': 'Learn',
   'nav.settings': 'Settings',
   'nav.signIn': 'Sign in',
@@ -256,6 +257,10 @@ const en = {
   'following.title': 'Following',
   'following.online': 'online',
   'following.offline': 'offline',
+  'community.everyone': 'Everyone',
+  'community.online': 'Online now',
+  'community.search': 'Find a player',
+  'community.none': 'No players found.',
   'watch.game': 'Watch {names}',
   // Game history
   'history.title': 'Games',

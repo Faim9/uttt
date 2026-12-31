@@ -158,6 +158,11 @@ export class Hub {
     return { online, gameId: this.gamesOf(userId, true)[0]?.id ?? null };
   }
 
+  /** The accounts connected right now, people and bots. */
+  onlineUserIds(): number[] {
+    return [...new Set([...this.clients].flatMap(({ identity }) => identity.user?.id ?? []))];
+  }
+
   /** The user's correspondence games in progress: the ones where it's their move first, then by time left. */
   correspondenceGames(userId: number) {
     const now = Date.now();

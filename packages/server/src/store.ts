@@ -24,6 +24,7 @@ import {
   getTableColumns,
   gt,
   gte,
+  inArray,
   isNotNull,
   isNull,
   lt,
@@ -73,6 +74,13 @@ export interface GameFilters {
   result?: 'win' | 'loss' | 'draw';
   opponent?: string;
   /** Only games started before this time, for the next page. */
+  before?: Date;
+}
+
+export interface PlayerFilters {
+  ids?: number[];
+  search?: string;
+  /** Only accounts made before this time, for the next page. */
   before?: Date;
 }
 
@@ -610,6 +618,33 @@ export class Store {
       .all();
   }
 
+  /** Accounts, newest first and a page at a time; `ids` and `search` (part of a name) narrow them down. */
+  players({ ids, search, before }: PlayerFilters, limit = 50) {
+    const rows = this.db
+      .select({
+        id: users.id,
+        username: users.username,
+        bot: users.bot,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .where(
+        and(
+          isNull(users.closedAt),
+          ids ? inArray(users.id, ids) : undefined,
+          search ? sql`instr(${lower(users.username)}, ${search.toLowerCase()}) > 0` : undefined,
+          before ? lt(users.createdAt, before) : undefined,
+        ),
+      )
+      .orderBy(desc(users.createdAt))
+      .limit(limit)
+      .all();
+    return {
+      players: rows.map((row) => ({ ...row, games: this.gameCount(row.id) })),
+      next: rows.length === limit ? (rows.at(-1)?.createdAt.getTime() ?? null) : null,
+    };
+  }
+
   /** Blocking also ends follows both ways. */
   block(blockerId: number, blockedId: number): void {
     this.db.transaction(() => {
@@ -1091,6 +1126,21 @@ export class Store {
       .limit(1)
       .get();
     return row && toState(row);
+  }
+
+  /** How many games a player has, in progress included and aborted ones left out. */
+  private gameCount(userId: number): number {
+    const row = this.db
+      .select({ count: count() })
+      .from(games)
+      .where(
+        and(
+          or(eq(games.xUserId, userId), eq(games.oUserId, userId)),
+          or(isNull(games.termination), ne(games.termination, 'abort')),
+        ),
+      )
+      .get();
+    return row?.count ?? 0;
   }
 
   /**
