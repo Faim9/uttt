@@ -12,5 +12,7 @@ export default tseslint.config(
   {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: { parserOptions: { parser: tseslint.parser } },
+    // The site is served from the root of its domain, so links need no base path from `resolve()`.
+    rules: { 'svelte/no-navigation-without-resolve': 'off' },
   },
 );
