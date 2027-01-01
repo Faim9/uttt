@@ -7,6 +7,8 @@ A lichess/chess.com-style website for Ultimate Tic-Tac-Toe.
   work or when priorities change; it is the only place that tracks status.
 - **docs/notation.md**: the full UTN spec. Read it before touching notation, position strings, game records,
   import/export, or share links.
+- **media/** (only on the owner's computer, ignored by git): videos and social posts. Read `media/README.md` before
+  making a video. Never commit it: this repository is public.
 
 ## Code rules (most important)
 

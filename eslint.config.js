@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/node_modules', '**/build', '**/.svelte-kit'] },
+  { ignores: ['**/node_modules', '**/build', '**/.svelte-kit', 'media'] },
   js.configs.recommended,
   tseslint.configs.strict,
   svelte.configs.recommended,
