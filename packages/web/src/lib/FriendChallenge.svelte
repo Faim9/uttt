@@ -8,7 +8,10 @@
    * A dialog that creates a challenge link; the game starts when the friend opens it. A correspondence
    * link is stored instead: it waits until the friend accepts, whether or not you're still here.
    */
-  let { rated }: { rated: boolean } = $props();
+  let { canRate }: { canRate: boolean } = $props();
+
+  /** Off by default, since a rated game needs an account on both sides. */
+  let rated = $state(false);
 
   let dialog: HTMLDialogElement;
   let timeControl = $state('5+3');
@@ -97,7 +100,12 @@
         <option value="o">O</option>
       </select>
     </label>
-    <p class="muted">{t(rated ? 'friend.rated' : 'friend.casual')}</p>
+    {#if canRate}
+      <label class="check">
+        <input type="checkbox" bind:checked={rated} />
+        {t('friend.rated')}
+      </label>
+    {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   {/if}
   <div class="actions">
@@ -117,6 +125,12 @@
 </dialog>
 
 <style>
+  label.check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
   .waiting {
     animation: pulse 1.6s ease-in-out infinite;
   }

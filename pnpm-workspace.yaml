@@ -1,2 +1,5 @@
 packages:
   - packages/*
+# @fastify/static still asks for glob 14, which has known vulnerabilities; remove once it moves to 15.
+overrides:
+  '@fastify/static>glob': ^15.0.14

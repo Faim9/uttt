@@ -21,12 +21,11 @@
   import { resultText } from '#lib/game.ts';
   import { around, t, tn } from '#lib/i18n.svelte.ts';
   import { learned, newcomer } from '#lib/newcomer.svelte.ts';
-  import { search, startSearch, stopSearch } from '#lib/search.svelte.ts';
+  import { preference, preferRated, search, startSearch, stopSearch } from '#lib/search.svelte.ts';
   import { api, session, socket } from '#lib/session.svelte.ts';
   import { phaseOf, type Tournament } from '#lib/tournament.ts';
   import TournamentCard from '#lib/TournamentCard.svelte';
 
-  let rated = $state(search.rated);
   let now = $state(Date.now());
   let friend: FriendChallenge | undefined = $state();
   /**
@@ -59,9 +58,15 @@
           : null,
   );
 
-  $effect(() => {
-    if (ratedBlocker) rated = false;
-  });
+  const canRate = $derived(session.ready && !ratedBlocker);
+  /** What the lobby is set to: the running search, or else the player's preference. */
+  const rated = $derived(search.pool ? search.rated : canRate && preference.rated);
+
+  let linkSent = $state('');
+  async function sendLink() {
+    const { email } = await api<{ email: string }>('POST', '/api/account/verify-email');
+    linkSent = t('account.linkSent', { email });
+  }
 
   onMount(() => {
     const refresh = () =>
@@ -92,26 +97,37 @@
     // "New opponent" after a game links here (`/?seek=3+2&rated`) to start looking straight away.
     const pool = TIME_CONTROLS.find((tc) => tc === page.url.searchParams.get('seek'));
     if (pool) {
-      rated = page.url.searchParams.has('rated');
-      startSearch(pool, rated);
+      startSearch(pool, page.url.searchParams.has('rated'));
       replaceState('/', {});
     }
     return () => timers.forEach(clearInterval);
   });
 
-  /** Others waiting in a pool of the chosen kind, not counting you. */
-  function waiting(pool: PoolTimeControl): number {
-    const count = activity.seeking[rated ? `${pool} rated` : pool] ?? 0;
-    return search.pool === pool && search.rated === rated ? Math.max(0, count - 1) : count;
+  /** Others waiting in a pool, of the chosen kind unless told otherwise, not counting you. */
+  function waiting(pool: PoolTimeControl, inRated = rated): number {
+    const count = activity.seeking[inRated ? `${pool} rated` : pool] ?? 0;
+    return search.pool === pool && search.rated === inRated ? Math.max(0, count - 1) : count;
   }
 
-  /** "Play now" joins the pool where someone is already waiting, so players meet; 3+2 by default. */
-  const busiest = $derived(
-    TIME_CONTROLS.reduce<PoolTimeControl>(
-      (best, pool) => (waiting(pool) > waiting(best) ? pool : best),
-      '3+2',
-    ),
-  );
+  /** The pool of a kind where most others wait, if anyone does. */
+  const busiest = (inRated: boolean) =>
+    TIME_CONTROLS.filter((pool) => waiting(pool, inRated) > 0).sort(
+      (a, b) => waiting(b, inRated) - waiting(a, inRated),
+    )[0];
+
+  /**
+   * "Play now" joins a pool where someone is already waiting, so players meet: a rated one first, if that's
+   * what the player wants, else a casual one. Nobody who chose casual lands in a rated game.
+   */
+  const quick = $derived.by(() => {
+    const ratedPool = rated ? busiest(true) : undefined;
+    if (ratedPool) return { pool: ratedPool, rated: true };
+    const casualPool = busiest(false);
+    return casualPool ? { pool: casualPool, rated: false } : { pool: '3+2' as const, rated };
+  });
+  /** Someone to play right now, for a player waiting alone for a rated game. */
+  const casualPool = $derived(search.pool && search.rated ? busiest(false) : undefined);
+
   const searchedFor = $derived(Math.floor((now - search.since) / 1000));
   /** Others looking for a game, not counting you. */
   const lookingCount = $derived(
@@ -158,13 +174,13 @@
 
     <div class="mode">
       <div class="toggle" role="group" aria-label={t('lobby.gameType')}>
-        <button aria-pressed={!rated} disabled={!!search.pool} onclick={() => (rated = false)}>
+        <button aria-pressed={!rated} disabled={!!search.pool} onclick={() => preferRated(false)}>
           {t('game.casual')}
         </button>
         <button
           aria-pressed={rated}
           disabled={!!search.pool || ratedBlocker !== null}
-          onclick={() => (rated = true)}
+          onclick={() => preferRated(true)}
         >
           {t('game.rated')}
         </button>
@@ -172,21 +188,39 @@
       {#if ratedBlocker === 'signin'}
         {@const [before, after] = around('lobby.signInToRate', 'link')}
         <span class="muted">{before}<a href="/login">{t('nav.signIn')}</a>{after}</span>
-      {:else if ratedBlocker === 'verify'}
-        {@const [before, after] = around('lobby.verifyToRate', 'link')}
-        <span class="muted">{before}<a href="/account">{t('lobby.settings')}</a>{after}</span>
       {/if}
     </div>
+
+    {#if ratedBlocker === 'verify'}
+      <div class="notice">
+        {#if linkSent}
+          <p role="status">{linkSent} {t('lobby.checkSpam')}</p>
+        {:else}
+          <p>{t('account.confirm')} {t('lobby.checkSpam')}</p>
+          <button class="button" onclick={sendLink}>{t('account.sendLink')}</button>
+        {/if}
+      </div>
+    {/if}
+
+    {#if casualPool}
+      <div class="notice">
+        <p>{t('lobby.casualWaiting', { pool: casualPool })}</p>
+        <button class="button primary" onclick={() => startSearch(casualPool, false)}>
+          {t('lobby.playThem')}
+        </button>
+      </div>
+    {/if}
 
     <button
       class="button primary play-now"
       disabled={!socket.connected || search.pool !== null}
-      onclick={() => startSearch(busiest, rated)}
+      onclick={() => startSearch(quick.pool, quick.rated)}
     >
       {t('lobby.playNow')}
       <span>
-        {busiest} · {waiting(busiest) > 0
-          ? tn('lobby.waiting', waiting(busiest))
+        {quick.pool} · {t(quick.rated ? 'game.rated' : 'game.casual')} ·
+        {waiting(quick.pool, quick.rated) > 0
+          ? tn('lobby.waiting', waiting(quick.pool, quick.rated))
           : t('lobby.meetingPoint')}
       </span>
     </button>
@@ -233,7 +267,7 @@
 
     {#if search.error}
       <p class="error" role="alert">{search.error}</p>
-    {:else if search.pool && now - search.since > ALONE_MS}
+    {:else if search.pool && !casualPool && now - search.since > ALONE_MS}
       {@const [before, after] = around('lobby.alone', 'link', { pool: search.pool })}
       <p class="alone">
         {before}<a href="/computer">{t('lobby.playComputerWhileWaiting')}</a>{after}
@@ -272,7 +306,7 @@
   </aside>
 </div>
 
-<FriendChallenge bind:this={friend} {rated} />
+<FriendChallenge bind:this={friend} {canRate} />
 
 {#if newcomer.show}
   <section class="rules-section">
@@ -419,6 +453,22 @@
     border-left: 4px solid var(--accent);
     border-radius: 4px;
     background: var(--surface);
+  }
+
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    padding: 0.6rem 0.8rem;
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+
+  .notice p {
+    flex: 1 1 16rem;
+    margin: 0;
   }
 
   .pools {

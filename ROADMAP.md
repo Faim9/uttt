@@ -119,6 +119,9 @@ After that, the owner sets priorities:
   "N waiting" on each pool, a "Play now" button that joins the pool where someone already waits (3+2
   otherwise), and a search that follows you around the site: play the computer while you wait (suggested after
   20 s alone), and you're taken to your game when someone joins.
+- **Rated by default:** players with a confirmed email start on "Rated" and the browser remembers their choice;
+  others get a reminder with a button to send the link again. "Play now" still joins a casual game when that's
+  where someone waits (never the reverse), and a player waiting in rated is told about it.
 - **After a game:** rematch (offer, accept or decline; colors swap; offers last 5 minutes) and "New opponent",
   which goes back to the lobby already looking for a game in the same pool.
 - **Moderation:** players report players (cheating, abuse, username, other) from profiles. Admins (by email in
