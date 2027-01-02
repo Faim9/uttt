@@ -5,18 +5,25 @@ work is finished or priorities change. The target product is described in PILLAR
 
 ## Next, in priority order
 
-1. **Public launch** (the owner skipped a soft launch): the site runs on its own server with an uptime
-   alert, and the repository is public (github.com/Faim9/uttt, linked in the footer as the AGPL requires).
-   Left: the announcement.
-2. **Bring in players:** plan the launch so new visitors find opponents (owner and Claude to discuss).
+The site is live on its own server and the repository is public. The goal now is players.
+
+1. **Bring in players:** short videos on TikTok, Instagram and YouTube, and the weekly tournament, so visitors
+   have a time to meet.
+2. **Stronger house bot:** study the games it lost, and prove each change in engine-vs-engine matches.
+3. **App-style phone design**, for phone browsers and the installed app alike: a home screen with what matters to
+   the player (ratings, friends, news, tournament) and a fixed Play button that opens the time controls. Most
+   visitors from the videos are on phones. To be designed with the owner first.
+4. **Launch announcement**, once the phone design is done.
+5. **Google Play listing:** wrap the installed app (a Trusted Web Activity, e.g. with Bubblewrap); needs a
+   Google Play developer account ($25 once). The App Store is harder (Apple often rejects web wrappers).
+
+Small, any time: check in Google Search Console that the domain's old spam pages are gone.
 
 After that, the owner sets priorities:
 
-- **Google Play listing:** wrap the installed app (a Trusted Web Activity, e.g. with Bubblewrap); needs a
-  Google Play developer account ($25 once). The App Store is harder (Apple often rejects web wrappers).
+- **Basic anti-cheat**, more pressing as strangers play rated games.
 - **Opening explorer** in the analysis board: for each position, the moves players chose, how often, and how
-  they scored. Worth it once there are a few thousand games; with launch-week numbers it would be mostly empty.
-- Other candidates: basic anti-cheat.
+  they scored. Worth it once there are a few thousand games; until then it would be mostly empty.
 
 ## Done
 
@@ -171,7 +178,7 @@ After that, the owner sets priorities:
   through `SMTP_URL` and `MAIL_FROM`.
 - **Site name and domain:** decided: **UTTT**, at `uttt.org` (registered at Cloudflare, 2026-10). `u3t.org` as a
   redirect is a maybe, if the site takes off.
-- **Impressum** (German law: name and a reachable postal address): postponed by the owner until donations or
-  a wider launch; options are a current home address or a paid address service.
+- **Legal notice** (who runs the site, with contact details): none for now, as the site is free and earns
+  nothing. Check the rules before taking donations or earning money.
 - **Logo:** a first one exists (grid with X and O, `packages/web/src/lib/Logo.svelte`, favicon); replace it if
   a designer makes a better one.
