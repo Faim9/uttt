@@ -24,6 +24,8 @@ export const PUZZLE_SLACK = 2;
  * candidate is skipped: puzzles are only ever accepted after a complete check.
  */
 const NODE_BUDGET = 300_000;
+/** Checking a player's move gets more, so a winning move isn't called wrong: about 0.3 s at most. */
+const MOVE_BUDGET = 2_000_000;
 
 class TooDeep extends Error {}
 
@@ -111,7 +113,7 @@ export function puzzleStart(puzzle: Puzzle): { position: Position; line: number[
  */
 export function stillWins(position: Position, move: number, n: number): boolean | null {
   try {
-    return forcesWin(position, move, n, new Budget(NODE_BUDGET));
+    return forcesWin(position, move, n, new Budget(MOVE_BUDGET));
   } catch (error) {
     if (error instanceof TooDeep) return null;
     throw error;

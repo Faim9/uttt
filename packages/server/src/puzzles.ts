@@ -28,15 +28,19 @@ const Which = z.object({ which: z.enum(['daily', 'next']).or(z.coerce.number().i
 type PuzzleRow = NonNullable<ReturnType<Store['puzzle']>>;
 
 /** Whether a try's moves (both sides) solve the puzzle; see the attempt route. */
-function judge(puzzle: Puzzle, moves: number[]): boolean {
-  let { position } = puzzleStart(puzzle);
-  const solver = position.turn;
+export function judge(puzzle: Puzzle, moves: number[]): boolean {
+  const { position: start, line } = puzzleStart(puzzle);
+  const solver = start.turn;
+  let position = start;
+  let onLine = true;
   let solverMoves = 0;
-  for (const move of moves) {
+  for (const [i, move] of moves.entries()) {
     if (position.outcome !== null || !isLegal(position, move)) return false;
+    onLine &&= move === line[i];
     if (position.turn === solver) {
       const allowed = puzzle.winIn + PUZZLE_SLACK - solverMoves++;
-      if (stillWins(position, move, allowed) !== true) return false;
+      // The line is known to win; checking it again, with the slack, can be too big a search.
+      if (!onLine && stillWins(position, move, allowed) !== true) return false;
     }
     position = play(position, move);
   }
