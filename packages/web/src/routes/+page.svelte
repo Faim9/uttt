@@ -545,13 +545,15 @@
   .previews {
     grid-area: previews;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     align-content: start;
   }
 
   .preview-title {
     display: flex;
-    gap: 0.4rem;
+    flex-wrap: wrap;
+    gap: 0 0.4rem;
     align-items: center;
     margin: 0;
     font-size: 0.85rem;
