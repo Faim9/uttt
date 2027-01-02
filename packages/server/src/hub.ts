@@ -158,6 +158,11 @@ export class Hub {
     return { online, gameId: this.gamesOf(userId, true)[0]?.id ?? null };
   }
 
+  /** Tells a player, wherever they have the site open, that the admins wrote to them. */
+  announceMessage(userId: number): void {
+    this.tell(`u:${userId}`, { type: 'newMessage' });
+  }
+
   /** The accounts connected right now, people and bots. */
   onlineUserIds(): number[] {
     return [...new Set([...this.clients].flatMap(({ identity }) => identity.user?.id ?? []))];

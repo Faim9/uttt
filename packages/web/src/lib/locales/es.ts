@@ -150,6 +150,7 @@ const es: Messages = {
   'error.somethingWrong': 'Algo ha ido mal',
   'news.title': 'Novedades',
   'news.follow': 'Síguenos:',
+  'news.inbox': 'Nuevo: un buzón donde el equipo de UTTT te escribe y puedes responder.',
   'news.weekly': 'Nuevo: un torneo de una hora cada domingo, a las 21:00 de Lisboa.',
   'news.rematch':
     'El bot de un jugador volvió a por la revancha y ganó a nuestro bot de la casa 6-5.',
@@ -646,6 +647,16 @@ const es: Messages = {
   'guidelines.report':
     'Abre el perfil del jugador y elige «Denunciar». Una persona lee cada denuncia y decide. Según lo ocurrido, podemos cambiar un nombre, restablecer puntuaciones o cerrar una cuenta.',
   'guidelines.terms': 'Las normas completas están en las {terms}.',
+  'inbox.title': 'Mensajes',
+  'inbox.signIn': '{link} para leer tus mensajes.',
+  'inbox.empty':
+    'No hay mensajes. Aquí te escribe el equipo de UTTT. Para escribirnos, usa {link}.',
+  'inbox.team': 'Equipo de UTTT',
+  'inbox.reply': 'Escribe una respuesta',
+  'inbox.unread.one': '{n} mensaje nuevo',
+  'inbox.unread.other': '{n} mensajes nuevos',
+  'error.signInMessages': 'Inicia sesión para leer tus mensajes',
+  'error.feedbackFirst': 'Usa primero la página de sugerencias para escribirnos',
   'footer.feedback': 'Sugerencias',
   'feedback.title': 'Sugerencias y errores',
   'feedback.intro':

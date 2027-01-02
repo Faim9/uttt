@@ -157,6 +157,7 @@ const en = {
   // Lobby
   'news.title': "What's new",
   'news.follow': 'Follow us:',
+  'news.inbox': 'New: an inbox, where the UTTT team can write to you and you can answer.',
   'news.weekly': 'New: a one-hour tournament every Sunday, 9 pm Lisbon time.',
   'news.rematch': "A player's bot came back for a rematch and beat our house bot 6–5.",
   'news.community': 'New Community page: see everyone who plays here.',
@@ -667,6 +668,16 @@ const en = {
   'guidelines.report':
     "Open the player's profile and choose Report. A person reads every report and decides what to do. Depending on what happened, we may change a name, reset ratings, or close an account.",
   'guidelines.terms': 'The full rules are in the {terms}.',
+  'inbox.title': 'Messages',
+  'inbox.signIn': '{link} to read your messages.',
+  'inbox.empty':
+    'No messages. This is where the UTTT team writes to you. To write to us, use {link}.',
+  'inbox.team': 'UTTT team',
+  'inbox.reply': 'Write a reply',
+  'inbox.unread.one': '{n} new message',
+  'inbox.unread.other': '{n} new messages',
+  'error.signInMessages': 'Sign in to read your messages',
+  'error.feedbackFirst': 'Use the feedback page to write to us first',
   'footer.feedback': 'Feedback',
   'feedback.title': 'Feedback',
   'feedback.intro':

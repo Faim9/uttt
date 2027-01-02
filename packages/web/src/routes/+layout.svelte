@@ -9,9 +9,11 @@
     loadLanguage,
     setLanguage,
     t,
+    tn,
     type Language,
   } from '#lib/i18n.svelte.ts';
   import IncomingChallenges from '#lib/IncomingChallenges.svelte';
+  import { inbox, loadInbox, unread } from '#lib/inbox.svelte.ts';
   import { install, installApp, watchInstall } from '#lib/install.svelte.ts';
   import { SOCIALS } from '#lib/news.ts';
   import { loadNewcomer } from '#lib/newcomer.svelte.ts';
@@ -98,10 +100,16 @@
     startSession();
     // Seeks and challenges can be answered while browsing elsewhere; go to the game when it starts.
     return socket.listen((message) => {
+      if (message.type === 'newMessage') loadInbox().catch(() => {});
       if (message.type !== 'gameStarted') return;
       playSound('start');
       goto(`/game/${message.gameId}`);
     });
+  });
+
+  $effect(() => {
+    if (session.user) loadInbox().catch(() => {});
+    else inbox.messages = [];
   });
 
   async function signOut() {
@@ -129,8 +137,12 @@
     </span>
     <span class="account">
       {#if session.user}
+        {#if unread() > 0}
+          <a class="unread" href="/inbox">{tn('inbox.unread', unread())}</a>
+        {/if}
         <Menu label={session.user.username}>
           <a href="/@{session.user.username}">{t('nav.profile')}</a>
+          <a href="/inbox">{t('inbox.title')}</a>
           <a href="/account">{t('nav.settings')}</a>
           <button class="link" onclick={signOut}>{t('nav.signOut')}</button>
         </Menu>
@@ -297,6 +309,15 @@
     gap: 1rem;
     align-items: center;
     margin-left: auto;
+  }
+
+  nav .unread {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 0.85rem;
+    font-weight: 600;
   }
 
   .links {

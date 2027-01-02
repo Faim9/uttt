@@ -245,6 +245,24 @@ export const feedback = sqliteTable(
   (t) => [index('feedback_user').on(t.userId), index('feedback_open').on(t.doneAt)],
 );
 
+/** Each player's conversation with the site's admins, who start it. */
+export const messages = sqliteTable(
+  'messages',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    /** The player; which admin wrote is only in the audit log. */
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    fromTeam: integer({ mode: 'boolean' }).notNull(),
+    text: text().notNull(),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    /** When the other side read it. */
+    readAt: integer({ mode: 'timestamp_ms' }),
+  },
+  (t) => [index('messages_user').on(t.userId)],
+);
+
 /** Who joined each tournament, including players who haven't finished a game yet. */
 export const tournamentPlayers = sqliteTable(
   'tournament_players',

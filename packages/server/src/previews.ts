@@ -91,6 +91,7 @@ const OTHER_PAGES = new Set([
   'editor',
   'feedback',
   'guidelines',
+  'inbox',
   'login',
   'privacy',
   'reset-password',

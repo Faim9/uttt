@@ -84,6 +84,10 @@ After that, the owner sets priorities:
 - **Feedback:** a Feedback page (footer; More on phones) where players with a confirmed email send bugs,
   ideas, or anything else, and see what they sent and whether it's been dealt with. Admins read it on the
   admin page and mark it done; it's in the data export, and stays without a name when an account is deleted.
+- **Inbox:** admins write to a player from the admin page ("there was an error with a puzzle, here are your points
+  back"); the player sees an unread badge in the header at once, reads it at /inbox, and can answer. Only admins
+  start a conversation (players have the Feedback page), messages are signed "UTTT team", and they're in the
+  data export and deleted with the account.
 - **Terms of use** page, linked from the footer and the sign-up form.
 - **Community:** follow players (follower counts; a "Following" card on the home page shows who's online and
   links to their games), block players (never paired, no challenges or rematches; ends follows), and rating

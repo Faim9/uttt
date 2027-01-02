@@ -1,9 +1,16 @@
 <script lang="ts">
-  import { RATING_KINDS, type FeedbackKind, type RatingKind, type ReportReason } from '@uttt/core';
+  import {
+    RATING_KINDS,
+    type FeedbackKind,
+    type Message,
+    type RatingKind,
+    type ReportReason,
+  } from '@uttt/core';
+  import Conversation from '#lib/Conversation.svelte';
   import { api } from '#lib/session.svelte.ts';
   import { timing, type Tournament } from '#lib/tournament.ts';
   import TournamentForm from '#lib/TournamentForm.svelte';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
 
   interface Report {
     id: number;
@@ -32,6 +39,14 @@
     closedReason: string | null;
     ratings: Record<RatingKind, { rating: number; provisional: boolean; games: number }>;
     games: unknown[];
+    messages: Message[];
+  }
+
+  interface Reply {
+    id: number;
+    username: string;
+    text: string;
+    createdAt: string;
   }
 
   interface LogEntry {
@@ -46,9 +61,12 @@
   let allowed = $state(true);
   let reports = $state<Report[]>([]);
   let feedback = $state<Feedback[]>([]);
+  let replies = $state<Reply[]>([]);
+  let message = $state('');
   let log = $state<LogEntry[]>([]);
   let lookup = $state('');
   let player = $state<Player | null>(null);
+  let messageBox = $state<HTMLTextAreaElement>();
   let closeReason = $state('');
   let newName = $state('');
   let error = $state('');
@@ -61,9 +79,10 @@
 
   async function refresh() {
     try {
-      [reports, feedback, log, tournaments] = await Promise.all([
+      [reports, feedback, replies, log, tournaments] = await Promise.all([
         api<Report[]>('GET', '/api/admin/reports'),
         api<Feedback[]>('GET', '/api/admin/feedback'),
+        api<Reply[]>('GET', '/api/admin/messages'),
         api<LogEntry[]>('GET', '/api/admin/log'),
         api<typeof tournaments>('GET', '/api/admin/tournaments'),
       ]);
@@ -100,6 +119,19 @@
 
   const act = (action: string, body?: object) =>
     api('POST', `/api/admin/users/${encodeURIComponent(player?.username ?? '')}/${action}`, body);
+
+  /** Opens a player's conversation, ready to type. */
+  async function writeTo(name: string) {
+    await find(name);
+    await tick();
+    messageBox?.focus();
+  }
+
+  async function sendMessage(event: SubmitEvent) {
+    event.preventDefault();
+    await run(() => act('message', { text: message }));
+    if (!error) message = '';
+  }
 
   async function rename() {
     await run(() => act('rename', { username: newName }));
@@ -162,12 +194,53 @@
               </span>
             </p>
             <p class="details">{item.text}</p>
-            <button
-              class="button"
-              onclick={() => run(() => api('POST', `/api/admin/feedback/${item.id}/done`))}
-            >
-              Mark done
-            </button>
+            <div class="buttons">
+              {#if item.username}
+                <button class="button" onclick={() => writeTo(item.username ?? '')}>
+                  Write back
+                </button>
+              {/if}
+              <button
+                class="button"
+                onclick={() => run(() => api('POST', `/api/admin/feedback/${item.id}/done`))}
+              >
+                Mark done
+              </button>
+            </div>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </section>
+
+  <section class="card">
+    <h2>Replies</h2>
+    {#if replies.length === 0}
+      <p class="muted">No unread replies. To write to a player, look them up below.</p>
+    {:else}
+      <ul class="reports">
+        {#each replies as reply (reply.id)}
+          <li>
+            <p>
+              <strong>{reply.username}</strong>
+              <span class="muted">· {date(reply.createdAt)}</span>
+            </p>
+            <p class="details">{reply.text}</p>
+            <div class="buttons">
+              <button class="button" onclick={() => writeTo(reply.username)}>Write back</button>
+              <button
+                class="button"
+                onclick={() =>
+                  run(() =>
+                    api(
+                      'POST',
+                      `/api/admin/users/${encodeURIComponent(reply.username)}/messages/read`,
+                    ),
+                  )}
+              >
+                Mark read
+              </button>
+            </div>
           </li>
         {/each}
       </ul>
@@ -212,6 +285,25 @@
           {player.closedAt ? `Closed ${date(player.closedAt)}: ${player.closedReason}` : 'Active'}
         </dd>
       </dl>
+
+      <h3>Messages</h3>
+      <Conversation
+        messages={player.messages}
+        team="UTTT team"
+        player={player.username}
+        viewer="team"
+      />
+      <form class="message" onsubmit={sendMessage}>
+        <textarea
+          bind:this={messageBox}
+          bind:value={message}
+          rows="4"
+          maxlength="2000"
+          required
+          aria-label="Message"
+          placeholder="Write to {player.username} (signed “UTTT team”)"></textarea>
+        <button class="button primary">Send message</button>
+      </form>
 
       <div class="tools">
         {#if player.closedAt}
@@ -351,7 +443,8 @@
     gap: 0.5rem;
   }
 
-  input {
+  input,
+  textarea {
     padding: 0.45rem 0.6rem;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -374,6 +467,18 @@
     flex-wrap: wrap;
     gap: 0 1rem;
     margin: 0;
+  }
+
+  .message {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    margin-bottom: 1.5rem;
+  }
+
+  .message textarea {
+    width: 100%;
+    resize: vertical;
   }
 
   .tools {

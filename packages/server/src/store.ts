@@ -51,6 +51,7 @@ const {
   games,
   reports,
   feedback,
+  messages,
   auditLog,
   follows,
   blocks,
@@ -561,6 +562,55 @@ export class Store {
       .returning({ id: feedback.id })
       .all();
     return done.length > 0;
+  }
+
+  /** Adds to a player's conversation with the admins. Writing also counts as reading what came before. */
+  createMessage(entry: { userId: number; fromTeam: boolean; text: string }): void {
+    this.db.transaction(() => {
+      this.readMessages(entry.userId, !entry.fromTeam);
+      this.db
+        .insert(messages)
+        .values({ ...entry, createdAt: new Date() })
+        .run();
+    });
+  }
+
+  /** A player's conversation with the admins, oldest first. */
+  messages(userId: number) {
+    const { id, fromTeam, text, createdAt, readAt } = getTableColumns(messages);
+    return this.db
+      .select({ id, fromTeam, text, createdAt, readAt })
+      .from(messages)
+      .where(eq(messages.userId, userId))
+      .orderBy(messages.id)
+      .all();
+  }
+
+  /** Marks one side's messages in a conversation as read by the other. */
+  readMessages(userId: number, fromTeam: boolean): void {
+    this.db
+      .update(messages)
+      .set({ readAt: new Date() })
+      .where(
+        and(eq(messages.userId, userId), eq(messages.fromTeam, fromTeam), isNull(messages.readAt)),
+      )
+      .run();
+  }
+
+  /** Players' replies that no admin has read, oldest first. */
+  unreadReplies() {
+    return this.db
+      .select({
+        id: messages.id,
+        username: users.username,
+        text: messages.text,
+        createdAt: messages.createdAt,
+      })
+      .from(messages)
+      .innerJoin(users, eq(messages.userId, users.id))
+      .where(and(eq(messages.fromTeam, false), isNull(messages.readAt)))
+      .orderBy(messages.id)
+      .all();
   }
 
   logAdminAction(entry: { admin: string; action: string; target: string; details: string }): void {

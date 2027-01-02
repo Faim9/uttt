@@ -624,6 +624,45 @@ test('players with a confirmed email send feedback; admins read it and mark it d
   expect((await alice.request('GET', '/api/feedback')).json()[0].doneAt).not.toBeNull();
 });
 
+test('admins write to a player, who hears at once and can answer', async () => {
+  const app = await newApp();
+  const boss = await admin(app);
+  const alice = await signedUp(app, 'alice');
+  const bob = await signedUp(app, 'bob');
+  const thread = async (user: typeof alice) => (await user.request('GET', '/api/messages')).json();
+  const write = (user: typeof alice, text: string) =>
+    user.request('POST', '/api/messages', { text });
+  const unread = async () => (await boss.request('GET', '/api/admin/messages')).json();
+  expect((await (await visitor(app)).request('GET', '/api/messages')).statusCode).toBe(401);
+  // Only admins start a conversation.
+  expect((await write(alice, 'Hello?')).statusCode).toBe(403);
+  const toAlice = '/api/admin/users/alice/message';
+  expect((await bob.request('POST', toAlice, { text: 'Hi' })).statusCode).toBe(403);
+
+  const socket = await alice.connect();
+  const text = 'A puzzle was judged wrong, so here are your points back.';
+  expect((await boss.request('POST', toAlice, { text: ' ' })).statusCode).toBe(400);
+  expect((await boss.request('POST', toAlice, { text })).statusCode).toBe(200);
+  await socket.next('newMessage');
+  expect(await thread(alice)).toMatchObject([{ fromTeam: true, text, readAt: null }]);
+  expect(await thread(bob)).toEqual([]);
+  await alice.request('POST', '/api/messages/read');
+  expect((await thread(alice))[0].readAt).not.toBeNull();
+
+  expect((await write(alice, 'Thanks!')).statusCode).toBe(200);
+  expect(await unread()).toMatchObject([{ username: 'alice', text: 'Thanks!' }]);
+  const shown = (await boss.request('GET', '/api/admin/users/alice')).json().messages;
+  expect(shown.map((message: { fromTeam: boolean }) => message.fromTeam)).toEqual([true, false]);
+  await boss.request('POST', '/api/admin/users/alice/messages/read');
+  expect(await unread()).toEqual([]);
+
+  // The log says who wrote to whom, not what: it outlives the account.
+  const [entry] = (await boss.request('GET', '/api/admin/log')).json();
+  expect(entry).toMatchObject({ action: 'message', target: 'alice', details: '' });
+  const data = (await alice.request('GET', '/api/account/export')).json();
+  expect(data.messages).toHaveLength(2);
+});
+
 test('offensive and official-looking names are refused at sign-up', async () => {
   const user = await visitor(await newApp());
   const response = await user.request('POST', '/api/signup', {

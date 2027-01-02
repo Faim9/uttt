@@ -131,6 +131,9 @@ export const FeedbackBody = z.object({
   text: z.string().trim().min(1, 'Write a few words first').max(2000),
 });
 
+/** Messages between a player and the site's team. */
+export const MessageBody = FeedbackBody.pick({ text: true });
+
 export const CreateTournamentBody = z.object({
   name: z.string().trim().min(1).max(60),
   timeControl: LiveTimeControl,
@@ -214,6 +217,17 @@ export interface User {
   bot: boolean;
 }
 
+/** One message between a player and the site's team, as the API sends it. */
+export interface Message {
+  id: number;
+  /** Written by an admin; otherwise by the player. */
+  fromTeam: boolean;
+  text: string;
+  createdAt: string;
+  /** When the other side read it. */
+  readAt: string | null;
+}
+
 export interface GamePlayer {
   /** Null for guests. */
   username: string | null;
@@ -286,4 +300,6 @@ export type ServerMessage =
   | { type: 'challengeGone'; id: string }
   /** Who has offered a rematch after `gameId`, or null once the offer is withdrawn or declined. */
   | { type: 'rematch'; gameId: string; by: Player | null }
+  /** The site's team wrote to you; read it with `GET /api/messages`. Not sent to bots. */
+  | { type: 'newMessage' }
   | { type: 'error'; message: string };

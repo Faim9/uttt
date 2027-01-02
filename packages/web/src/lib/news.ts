@@ -2,6 +2,7 @@ import type { Key } from './i18n.svelte.ts';
 
 /** News on the home page, newest first. Delete old items with their messages when adding new ones. */
 const NEWS: { date: string; text: Key; href: string }[] = [
+  { date: '2027-01-02', text: 'news.inbox', href: '/inbox' },
   { date: '2027-01-02', text: 'news.weekly', href: '/tournaments' },
   { date: '2027-01-01', text: 'news.rematch', href: '/@HouseBot' },
   { date: '2026-12-31', text: 'news.community', href: '/community' },

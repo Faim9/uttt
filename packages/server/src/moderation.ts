@@ -2,6 +2,7 @@ import {
   CloseAccountBody,
   FeedbackBody,
   HideTournamentBody,
+  MessageBody,
   RenameBody,
   ReportBody,
 } from '@uttt/core';
@@ -24,8 +25,8 @@ export function isAdmin({ store, adminEmails }: Services, userId: number): boole
 }
 
 /**
- * Players reporting players and sending feedback, and the admin tools that act on them. Every admin action
- * is logged.
+ * Players reporting players, sending feedback and answering the admins' messages, and the admin tools that
+ * act on them. Every admin action is logged.
  */
 export const moderationRoutes =
   (services: Services): FastifyPluginAsync =>
@@ -62,6 +63,31 @@ export const moderationRoutes =
       return { ok: true };
     });
 
+    app.get('/api/messages', async (request, reply) => {
+      const session = signedIn(store, request);
+      if (!session) return reply.code(401).send({ error: 'Sign in to read your messages' });
+      return store.messages(session.user.id);
+    });
+
+    app.post('/api/messages/read', async (request, reply) => {
+      const session = signedIn(store, request);
+      if (!session) return reply.code(401).send({ error: 'Sign in to read your messages' });
+      store.readMessages(session.user.id, true);
+      return { ok: true };
+    });
+
+    /** Players answer here; only admins start a conversation, so strangers can't flood them. */
+    app.post('/api/messages', strictLimit, async (request, reply) => {
+      const session = signedIn(store, request);
+      if (!session) return reply.code(401).send({ error: 'Sign in to read your messages' });
+      if (store.messages(session.user.id).length === 0) {
+        return reply.code(403).send({ error: 'Use the feedback page to write to us first' });
+      }
+      const { text } = MessageBody.parse(request.body);
+      store.createMessage({ userId: session.user.id, fromTeam: false, text });
+      return { ok: true };
+    });
+
     type AdminHandler = (admin: string, request: FastifyRequest, reply: FastifyReply) => unknown;
 
     /** Rejects everyone but admins; hands the handler the admin's name for the audit log. */
@@ -95,6 +121,7 @@ export const moderationRoutes =
           twoFactor: store.twoFactor(user.id) !== null,
           ratings: store.ratings(user.id),
           games: store.recentGames(user.id, 10),
+          messages: store.messages(user.id),
         };
       }),
     );
@@ -148,6 +175,35 @@ export const moderationRoutes =
         if (!user) return;
         store.resetRatings(user.id);
         log(admin, 'reset ratings', user.username);
+        return { ok: true };
+      }),
+    );
+
+    app.post(
+      '/api/admin/users/:name/message',
+      asAdmin((admin, request, reply) => {
+        const user = target(request, reply);
+        if (!user) return;
+        const { text } = MessageBody.parse(request.body);
+        store.createMessage({ userId: user.id, fromTeam: true, text });
+        if (!user.bot) hub.announceMessage(user.id);
+        log(admin, 'message', user.username);
+        return { ok: true };
+      }),
+    );
+
+    app.get(
+      '/api/admin/messages',
+      asAdmin(() => store.unreadReplies()),
+    );
+
+    /** For replies that need no answer; answering marks them read too. */
+    app.post(
+      '/api/admin/users/:name/messages/read',
+      asAdmin((admin, request, reply) => {
+        const user = target(request, reply);
+        if (!user) return;
+        store.readMessages(user.id, false);
         return { ok: true };
       }),
     );
