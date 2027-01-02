@@ -7,7 +7,7 @@ import {
 } from '@uttt/core';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { signedIn, strictLimit, type Services } from './auth.ts';
+import { deliver, signedIn, strictLimit, type Services } from './auth.ts';
 
 const UserParams = z.object({ name: z.string().max(20) });
 const TournamentParams = z.object({ id: z.string().max(8) });
@@ -30,7 +30,7 @@ export function isAdmin({ store, adminEmails }: Services, userId: number): boole
 export const moderationRoutes =
   (services: Services): FastifyPluginAsync =>
   async (app) => {
-    const { store, hub } = services;
+    const { store, hub, emails, adminEmails } = services;
 
     app.post('/api/reports', strictLimit, async (request, reply) => {
       const session = signedIn(store, request);
@@ -42,6 +42,7 @@ export const moderationRoutes =
         return reply.code(400).send({ error: "You can't report yourself" });
       }
       store.createReport({ reporterId: session.user.id, reportedId: reported.id, reason, details });
+      deliver(request, emails.newReport(adminEmails, reported, reason));
       return { ok: true };
     });
 

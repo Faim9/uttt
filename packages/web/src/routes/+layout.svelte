@@ -154,7 +154,8 @@
 {#snippet colophon()}
   {@const [free, after] = around('footer.freeSoftware', 'license')}
   <p>
-    Created by Faim9, with AI assistance (Claude). · <a href="/terms">{t('footer.terms')}</a> ·
+    Created by Faim9, with AI assistance (Claude). ·
+    <a href="/guidelines">{t('guidelines.title')}</a> · <a href="/terms">{t('footer.terms')}</a> ·
     <a href="/privacy">{t('footer.privacy')}</a> · <a href="/feedback">{t('footer.feedback')}</a>
   </p>
   <p>

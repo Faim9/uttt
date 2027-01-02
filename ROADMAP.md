@@ -124,6 +124,9 @@ After that, the owner sets priorities:
 - **Moderation:** players report players (cheating, abuse, username, other) from profiles. Admins (by email in
   `ADMIN_EMAILS`, with a confirmed email and two-factor on) review reports, close and reopen accounts (signed
   out at once, off the leaderboard), rename players (games too), and reset ratings; every action is logged.
+- **Names and guidelines:** sign-up refuses clear slurs and official-looking names (a short list on purpose,
+  `packages/server/src/names.ts`; reports catch the rest), admins get an email when a player is reported, and a
+  translated Community guidelines page is linked from the footer and the sign-up form.
 - **Spectating:** a Watch page lists live games (strongest players first) as mini boards with running
   clocks; opening one follows it move by move.
 - **Time controls:** six quick-pairing pools (1+0, 2+1, 3+0, 3+2, 5+3, 10+5); challenges take any time

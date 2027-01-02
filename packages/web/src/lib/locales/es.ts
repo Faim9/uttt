@@ -90,6 +90,7 @@ const es: Messages = {
   'error.badLogin': 'Usuario o contraseña no válidos',
   'error.passwordIncorrect': 'La contraseña no es correcta',
   'error.currentPasswordIncorrect': 'La contraseña actual no es correcta',
+  'error.usernameNotAllowed': 'Ese nombre de usuario no está permitido',
   'error.usernameTaken': 'Ese nombre de usuario ya existe',
   'error.emailTaken': 'Ese correo ya está registrado',
   'error.breached':
@@ -625,6 +626,25 @@ const es: Messages = {
   'error.weekAhead': 'Los torneos pueden empezar como mucho dentro de una semana',
   'error.twoTournaments': 'Ya tienes dos torneos próximos',
   'error.onlyCreatorCancels': 'Solo quien creó el torneo puede cancelarlo',
+  'guidelines.title': 'Normas de la comunidad',
+  'guidelines.intro':
+    'UTTT es un lugar pequeño para gente que disfruta de este juego. Unas pocas normas ayudan a que siga así.',
+  'guidelines.fair.title': 'Juega limpio',
+  'guidelines.fair':
+    'Juega tus propias jugadas. En partidas contra personas no uses motores, análisis ni ayuda de otros; después, analiza todo lo que quieras. No pierdas a propósito, no amañes resultados ni juegues contra tus propias cuentas.',
+  'guidelines.kind.title': 'Sé amable',
+  'guidelines.kind':
+    'Al otro lado hay una persona. Los insultos, las amenazas, el acoso y el odio no tienen sitio aquí.',
+  'guidelines.names.title': 'Nombres respetuosos',
+  'guidelines.names':
+    'Las bromas están bien. Los insultos discriminatorios, el odio, los nombres dirigidos contra alguien y los que se hacen pasar por otra persona o por el equipo del sitio, no. Esto vale también para los nombres de torneos.',
+  'guidelines.bots.title': 'Los bots juegan como bots',
+  'guidelines.bots':
+    'Los programas son bienvenidos en sus propias cuentas, marcadas como BOT. No juegan en la cuenta de una persona.',
+  'guidelines.report.title': '¿Algo va mal?',
+  'guidelines.report':
+    'Abre el perfil del jugador y elige «Denunciar». Una persona lee cada denuncia y decide. Según lo ocurrido, podemos cambiar un nombre, restablecer puntuaciones o cerrar una cuenta.',
+  'guidelines.terms': 'Las normas completas están en las {terms}.',
   'footer.feedback': 'Sugerencias',
   'feedback.title': 'Sugerencias y errores',
   'feedback.intro':

@@ -41,7 +41,7 @@ async function newApp(store = new Store(':memory:')) {
     isBreached: async (password) => password === BREACHED,
     isHuman: async (captcha) => captcha !== BOT,
     sendMail: async (message) => void mailbox.push(message),
-    adminEmails: ['admin@example.com'],
+    adminEmails: ['boss@example.com'],
   });
   apps.push(app);
   return app;
@@ -590,9 +590,9 @@ test('one address can hold at most 50 live connections', async () => {
   expect(code).toBe(1008);
 });
 
-/** Signs up `admin@example.com` (an admin by email) and turns on the two-factor admins need. */
+/** Signs up `boss@example.com` (an admin by email) and turns on the two-factor admins need. */
 async function admin(app: App) {
-  const user = await signedUp(app, 'admin');
+  const user = await signedUp(app, 'boss');
   const { secret } = (await user.request('POST', '/api/account/2fa/setup')).json();
   await user.request('POST', '/api/account/2fa/enable', {
     secret,
@@ -624,6 +624,17 @@ test('players with a confirmed email send feedback; admins read it and mark it d
   expect((await alice.request('GET', '/api/feedback')).json()[0].doneAt).not.toBeNull();
 });
 
+test('offensive and official-looking names are refused at sign-up', async () => {
+  const user = await visitor(await newApp());
+  const response = await user.request('POST', '/api/signup', {
+    username: 'UTTT_admin',
+    email: 'a@example.com',
+    password: PASSWORD,
+  });
+  expect(response.statusCode).toBe(400);
+  expect(response.json().error).toBe('That username is not allowed');
+});
+
 test('players can report players; only admins with two-factor see reports', async () => {
   const app = await newApp();
   const alice = await signedUp(app, 'alice');
@@ -631,9 +642,13 @@ test('players can report players; only admins with two-factor see reports', asyn
   const report = { username: 'mallory', reason: 'abuse', details: 'Insults in every game' };
   expect((await (await visitor(app)).request('POST', '/api/reports', report)).statusCode).toBe(401);
   expect((await alice.request('POST', '/api/reports', report)).statusCode).toBe(200);
+  const email = mailbox.find(({ to }) => to === 'boss@example.com');
+  expect(email?.subject).toBe('Player reported: mallory');
+  expect(email?.text).toContain('https://uttt.test/admin');
+  expect(email?.text).not.toContain(report.details);
 
   expect((await alice.request('GET', '/api/admin/reports')).statusCode).toBe(403);
-  const notYet = await signedUp(app, 'admin');
+  const notYet = await signedUp(app, 'boss');
   expect((await notYet.request('GET', '/api/account')).json().admin).toBe(false);
   expect((await notYet.request('GET', '/api/admin/reports')).statusCode).toBe(403);
 });
@@ -644,7 +659,7 @@ test('admins close, reopen, rename, and reset players, and every action is logge
   expect((await boss.request('GET', '/api/account')).json().admin).toBe(true);
   const mallory = await signedUp(app, 'mallory');
   await mallory.request('POST', '/api/reports', {
-    username: 'admin',
+    username: 'boss',
     reason: 'other',
     details: 'Just testing',
   });
@@ -669,7 +684,7 @@ test('admins close, reopen, rename, and reset players, and every action is logge
 
   const rename = (username: string) =>
     boss.request('POST', '/api/admin/users/mallory/rename', { username });
-  expect((await rename('admin')).statusCode).toBe(409);
+  expect((await rename('boss')).statusCode).toBe(409);
   expect((await rename('friendly')).statusCode).toBe(200);
   expect((await boss.request('GET', '/api/users/friendly')).statusCode).toBe(200);
   await boss.request('POST', '/api/admin/users/friendly/reset-ratings');
@@ -827,7 +842,7 @@ test('arena tournaments pair the players who are ready, and score their games', 
   expect((await cancel(upcoming.id)).statusCode).toBe(200);
   const list = (await alice.request('GET', '/api/tournaments')).json();
   expect(list.current.map((t: { id: string }) => t.id)).toEqual([id]);
-  expect(list.current[0]).toMatchObject({ official: true, creator: 'admin' });
+  expect(list.current[0]).toMatchObject({ official: true, creator: 'boss' });
 });
 
 test('finished tournaments are listed while recent, played in and not hidden by an admin', async () => {

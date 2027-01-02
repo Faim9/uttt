@@ -90,6 +90,7 @@ const pt: Messages = {
   'error.badLogin': 'Nome de utilizador ou palavra-passe inválidos',
   'error.passwordIncorrect': 'A palavra-passe está incorreta',
   'error.currentPasswordIncorrect': 'A palavra-passe atual está incorreta',
+  'error.usernameNotAllowed': 'Esse nome de utilizador não é permitido',
   'error.usernameTaken': 'Esse nome de utilizador já existe',
   'error.emailTaken': 'Esse email já está registado',
   'error.breached':
@@ -626,6 +627,25 @@ const pt: Messages = {
   'error.weekAhead': 'Os torneios podem começar no máximo daqui a uma semana',
   'error.twoTournaments': 'Já tens dois torneios agendados',
   'error.onlyCreatorCancels': 'Só quem criou o torneio o pode cancelar',
+  'guidelines.title': 'Regras da comunidade',
+  'guidelines.intro':
+    'O UTTT é um lugar pequeno para quem gosta deste jogo. Algumas regras ajudam a mantê-lo assim.',
+  'guidelines.fair.title': 'Joga limpo',
+  'guidelines.fair':
+    'Joga as tuas próprias jogadas. Nas partidas contra pessoas, não uses motores, análise nem ajuda de outros; depois, analisa o que quiseres. Não percas de propósito, não combines resultados e não jogues contra as tuas próprias contas.',
+  'guidelines.kind.title': 'Sê simpático',
+  'guidelines.kind':
+    'Do outro lado está uma pessoa. Insultos, ameaças, assédio e ódio não têm lugar aqui.',
+  'guidelines.names.title': 'Nomes decentes',
+  'guidelines.names':
+    'Piadas são bem-vindas. Insultos discriminatórios, ódio, nomes dirigidos contra alguém e nomes que se fazem passar por outra pessoa ou pela equipa do site não são. Isto também vale para os nomes dos torneios.',
+  'guidelines.bots.title': 'Os bots jogam como bots',
+  'guidelines.bots':
+    'Os programas são bem-vindos nas suas próprias contas, marcadas como BOT. Não jogam na conta de uma pessoa.',
+  'guidelines.report.title': 'Algo de errado?',
+  'guidelines.report':
+    'Abre o perfil do jogador e escolhe «Denunciar». Uma pessoa lê cada denúncia e decide. Conforme o que aconteceu, podemos mudar um nome, repor classificações ou fechar uma conta.',
+  'guidelines.terms': 'As regras completas estão nos {terms}.',
   'footer.feedback': 'Sugestões',
   'feedback.title': 'Sugestões e erros',
   'feedback.intro':

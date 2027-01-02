@@ -90,6 +90,7 @@ const fr: Messages = {
   'error.badLogin': "Nom d'utilisateur ou mot de passe incorrect",
   'error.passwordIncorrect': 'Ton mot de passe est incorrect',
   'error.currentPasswordIncorrect': 'Ton mot de passe actuel est incorrect',
+  'error.usernameNotAllowed': "Ce nom d'utilisateur n'est pas autorisé",
   'error.usernameTaken': "Ce nom d'utilisateur est déjà pris",
   'error.emailTaken': 'Cet e-mail est déjà enregistré',
   'error.breached':
@@ -628,6 +629,25 @@ const fr: Messages = {
   'error.weekAhead': 'Un tournoi peut commencer au plus tard dans une semaine',
   'error.twoTournaments': 'Tu as déjà deux tournois à venir',
   'error.onlyCreatorCancels': 'Seul son créateur peut annuler un tournoi',
+  'guidelines.title': 'Règles de la communauté',
+  'guidelines.intro':
+    'UTTT est un petit lieu pour les personnes qui aiment ce jeu. Quelques règles suffisent pour que ça dure.',
+  'guidelines.fair.title': 'Joue franc jeu',
+  'guidelines.fair':
+    "Joue tes propres coups. Dans les parties contre des personnes, pas de moteur, pas d'analyse, pas d'aide extérieure ; analyse autant que tu veux ensuite. Ne perds pas exprès, n'arrange pas de résultats et ne joue pas contre tes propres comptes.",
+  'guidelines.kind.title': 'Sois sympa',
+  'guidelines.kind':
+    "Il y a une personne en face. Les insultes, les menaces, le harcèlement et la haine n'ont pas leur place ici.",
+  'guidelines.names.title': 'Des noms corrects',
+  'guidelines.names':
+    "Les blagues sont permises. Les injures discriminatoires, la haine, les noms qui visent quelqu'un et ceux qui se font passer pour une autre personne ou pour l'équipe du site ne le sont pas. Cela vaut aussi pour les noms de tournois.",
+  'guidelines.bots.title': 'Les bots jouent en tant que bots',
+  'guidelines.bots':
+    "Les programmes sont les bienvenus sur leurs propres comptes, marqués BOT. Ils ne jouent pas sur le compte d'une personne.",
+  'guidelines.report.title': 'Un problème ?',
+  'guidelines.report':
+    "Ouvre le profil du joueur et choisis « Signaler ». Une personne lit chaque signalement et décide. Selon ce qui s'est passé, nous pouvons changer un nom, réinitialiser des classements ou fermer un compte.",
+  'guidelines.terms': 'Les règles complètes sont dans les {terms}.',
   'footer.feedback': 'Suggestions',
   'feedback.title': 'Suggestions et bugs',
   'feedback.intro':

@@ -97,6 +97,7 @@ const en = {
   'error.badLogin': 'Invalid username or password',
   'error.passwordIncorrect': 'Your password is incorrect',
   'error.currentPasswordIncorrect': 'Your current password is incorrect',
+  'error.usernameNotAllowed': 'That username is not allowed',
   'error.usernameTaken': 'That username is taken',
   'error.emailTaken': 'That email is already registered',
   'error.breached':
@@ -646,6 +647,25 @@ const en = {
   'error.weekAhead': 'Tournaments can start at most a week ahead',
   'error.twoTournaments': 'You already have two tournaments coming up',
   'error.onlyCreatorCancels': 'Only its creator can cancel a tournament',
+  'guidelines.title': 'Community guidelines',
+  'guidelines.intro':
+    'UTTT is a small place for people who enjoy this game. A few rules keep it that way.',
+  'guidelines.fair.title': 'Play fair',
+  'guidelines.fair':
+    "Play your own moves. In games against people, use no engine, no analysis and no help from others; analyze as much as you like afterwards. Don't lose on purpose, arrange results, or play against your own accounts.",
+  'guidelines.kind.title': 'Be kind',
+  'guidelines.kind':
+    "There's a person on the other side. Insults, threats, harassment and hate aren't welcome here.",
+  'guidelines.names.title': 'Keep names clean',
+  'guidelines.names':
+    "Jokes are fine. Slurs, hate, names that target someone, and names that pretend to be someone else or the site's staff are not. This goes for tournament names too.",
+  'guidelines.bots.title': 'Bots play as bots',
+  'guidelines.bots':
+    "Programs are welcome on their own accounts, which are marked BOT. They don't play on a person's account.",
+  'guidelines.report.title': 'Something wrong?',
+  'guidelines.report':
+    "Open the player's profile and choose Report. A person reads every report and decides what to do. Depending on what happened, we may change a name, reset ratings, or close an account.",
+  'guidelines.terms': 'The full rules are in the {terms}.',
   'footer.feedback': 'Feedback',
   'feedback.title': 'Feedback',
   'feedback.intro':

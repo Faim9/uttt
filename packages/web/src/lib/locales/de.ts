@@ -90,6 +90,7 @@ const de: Messages = {
   'error.badLogin': 'Benutzername oder Passwort ist falsch',
   'error.passwordIncorrect': 'Dein Passwort ist falsch',
   'error.currentPasswordIncorrect': 'Dein aktuelles Passwort ist falsch',
+  'error.usernameNotAllowed': 'Dieser Benutzername ist nicht erlaubt',
   'error.usernameTaken': 'Dieser Benutzername ist vergeben',
   'error.emailTaken': 'Diese E-Mail-Adresse ist bereits registriert',
   'error.breached':
@@ -625,6 +626,25 @@ const de: Messages = {
   'error.weekAhead': 'Turniere können höchstens eine Woche im Voraus beginnen',
   'error.twoTournaments': 'Du hast schon zwei anstehende Turniere',
   'error.onlyCreatorCancels': 'Nur wer ein Turnier erstellt hat, kann es absagen',
+  'guidelines.title': 'Community-Regeln',
+  'guidelines.intro':
+    'UTTT ist ein kleiner Ort für Leute, die dieses Spiel mögen. Ein paar Regeln sorgen dafür, dass es so bleibt.',
+  'guidelines.fair.title': 'Spiel fair',
+  'guidelines.fair':
+    'Spiel deine eigenen Züge. In Partien gegen Menschen sind Engines, Analyse und Hilfe von anderen nicht erlaubt; danach kannst du so viel analysieren, wie du willst. Verliere nicht absichtlich, sprich keine Ergebnisse ab und spiel nicht gegen deine eigenen Konten.',
+  'guidelines.kind.title': 'Sei freundlich',
+  'guidelines.kind':
+    'Auf der anderen Seite sitzt ein Mensch. Beleidigungen, Drohungen, Belästigung und Hass haben hier keinen Platz.',
+  'guidelines.names.title': 'Anständige Namen',
+  'guidelines.names':
+    'Witze sind in Ordnung. Nicht in Ordnung sind Schimpfwörter gegen Gruppen, Hass, Namen, die auf jemanden zielen, und Namen, die sich als jemand anderes oder als Team der Seite ausgeben. Das gilt auch für Turniernamen.',
+  'guidelines.bots.title': 'Bots spielen als Bots',
+  'guidelines.bots':
+    'Programme sind auf eigenen Konten willkommen, die mit BOT gekennzeichnet sind. Sie spielen nicht auf dem Konto eines Menschen.',
+  'guidelines.report.title': 'Stimmt etwas nicht?',
+  'guidelines.report':
+    'Öffne das Profil des Spielers und wähle „Melden“. Ein Mensch liest jede Meldung und entscheidet. Je nachdem, was passiert ist, können wir einen Namen ändern, Wertungen zurücksetzen oder ein Konto schließen.',
+  'guidelines.terms': 'Die vollständigen Regeln stehen in den {terms}.',
   'footer.feedback': 'Feedback',
   'feedback.title': 'Feedback',
   'feedback.intro':

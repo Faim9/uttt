@@ -7,7 +7,7 @@
   {#if i18n.language !== 'en'}<p class="muted" lang={i18n.language}>
       <em>{t('legal.english')}</em>
     </p>{/if}
-  <p class="muted">Last updated December 2026.</p>
+  <p class="muted">Last updated January 2027.</p>
 
   <p>
     UTTT is a free, non-commercial site run by an individual (Faim9). We collect as little as we
@@ -54,8 +54,8 @@
     </li>
     <li>
       <strong>Brevo</strong> (France, EU) sends our emails: confirming your address, resetting your password,
-      and telling you it's your move in a correspondence game while you're away (you can turn those off
-      in Settings).
+      telling you it's your move in a correspondence game while you're away (you can turn those off in
+      Settings), and telling the site's admins that a player was reported.
     </li>
     <li>
       <strong>Have I Been Pwned</strong> tells us whether a new password appeared in a data breach. Only

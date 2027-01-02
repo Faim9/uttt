@@ -112,6 +112,7 @@
       {start}<a href="/terms">{t('auth.terms')}</a>{middle}<a href="/privacy">
         {t('auth.privacy')}
       </a>{end}
+      <a href="/guidelines">{t('guidelines.title')}</a>
     </p>
   {/if}
 </form>

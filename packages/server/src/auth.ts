@@ -14,6 +14,7 @@ import { BREACHED_MESSAGE, type BreachCheck } from './breach.ts';
 import { NOT_HUMAN_MESSAGE, type HumanCheck } from './captcha.ts';
 import type { Emails } from './email.ts';
 import type { Hub } from './hub.ts';
+import { isNameAllowed } from './names.ts';
 import { hashToken, type Store } from './store.ts';
 import { hashRecoveryCode, matchingStep } from './two-factor.ts';
 
@@ -164,6 +165,9 @@ export const authRoutes =
       const { username, email, password, captcha } = SignupBody.parse(request.body);
       // First, so scripts can't use sign-up to find out which emails are registered.
       if (!(await isHuman(captcha))) return reply.code(400).send({ error: NOT_HUMAN_MESSAGE });
+      if (!isNameAllowed(username)) {
+        return reply.code(400).send({ error: 'That username is not allowed' });
+      }
       if (store.userByName(username)) {
         return reply.code(409).send({ error: 'That username is taken' });
       }
