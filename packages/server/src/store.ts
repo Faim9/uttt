@@ -63,6 +63,8 @@ const {
 } = schema;
 
 const DAY_MS = 86_400_000;
+/** How long finished tournaments stay on the list. */
+const FINISHED_SHOWN_MS = 30 * DAY_MS;
 const HOUR_MS = 3_600_000;
 const SESSION_DAYS = 30;
 /** Players inactive for longer drop off the leaderboard (but keep their rating). */
@@ -712,8 +714,11 @@ export class Store {
     return row?.open ?? 0;
   }
 
-  /** Tournaments not yet over (soonest first), and the most recent finished ones. */
-  tournamentList() {
+  /**
+   * Tournaments not yet over (soonest first), and the recently finished ones. Old and empty ones are left
+   * out, since they make the site look deserted; `all` lists those and the hidden ones too, for admins.
+   */
+  tournamentList({ all = false } = {}) {
     const now = new Date();
     const players = sql<number>`(select count(*) from ${tournamentPlayers}
       where ${tournamentPlayers.tournamentId} = ${tournaments.id})`;
@@ -726,9 +731,18 @@ export class Store {
     return {
       current: list().where(gt(tournaments.endsAt, now)).orderBy(tournaments.startsAt).all(),
       finished: list()
-        .where(lte(tournaments.endsAt, now))
+        .where(
+          all
+            ? lte(tournaments.endsAt, now)
+            : and(
+                lte(tournaments.endsAt, now),
+                gt(tournaments.endsAt, new Date(now.getTime() - FINISHED_SHOWN_MS)),
+                eq(tournaments.hidden, false),
+                gte(players, 2),
+              ),
+        )
         .orderBy(desc(tournaments.endsAt))
-        .limit(10)
+        .limit(all ? 50 : 10)
         .all(),
     };
   }
@@ -741,6 +755,23 @@ export class Store {
       .returning({ id: tournaments.id })
       .all();
     return removed.length > 0;
+  }
+
+  /** Whether an admin cancelled the tournament, which removed it. */
+  wasCancelled(id: string): boolean {
+    const entry = this.db
+      .select({ id: auditLog.id })
+      .from(auditLog)
+      .where(and(eq(auditLog.action, 'cancel tournament'), eq(auditLog.target, id)))
+      .get();
+    return entry !== undefined;
+  }
+
+  /** Hides a tournament from the finished ones, or shows it again; returns whether there was one. */
+  hideTournament(id: string, hidden: boolean): boolean {
+    return (
+      this.db.update(tournaments).set({ hidden }).where(eq(tournaments.id, id)).run().changes > 0
+    );
   }
 
   joinTournament(tournamentId: string, userId: number): void {

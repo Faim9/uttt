@@ -52,20 +52,21 @@
   let closeReason = $state('');
   let newName = $state('');
   let error = $state('');
-  let tournaments = $state<Tournament[]>([]);
+  let tournaments = $state<Record<'current' | 'finished', (Tournament & { hidden: boolean })[]>>({
+    current: [],
+    finished: [],
+  });
 
   const date = (iso: string) => new Date(iso).toLocaleString();
 
   async function refresh() {
     try {
-      let list: { current: Tournament[] };
-      [reports, feedback, log, list] = await Promise.all([
+      [reports, feedback, log, tournaments] = await Promise.all([
         api<Report[]>('GET', '/api/admin/reports'),
         api<Feedback[]>('GET', '/api/admin/feedback'),
         api<LogEntry[]>('GET', '/api/admin/log'),
-        api<{ current: Tournament[] }>('GET', '/api/tournaments'),
+        api<typeof tournaments>('GET', '/api/admin/tournaments'),
       ]);
-      tournaments = list.current;
     } catch {
       allowed = false;
     }
@@ -255,17 +256,40 @@
   <section class="card">
     <h2>Tournaments</h2>
     <TournamentForm official />
-    {#each tournaments as tournament (tournament.id)}
+    {#snippet summary(tournament: Tournament)}
+      <a href="/tournaments/{tournament.id}">{tournament.name}</a>
+      <span class="muted">
+        {tournament.timeControl} · {timing(tournament, Date.now())} · {tournament.players} players
+      </span>
+    {/snippet}
+    {#each tournaments.current as tournament (tournament.id)}
       <p class="tournament">
-        <a href="/tournaments/{tournament.id}">{tournament.name}</a>
-        <span class="muted">
-          {tournament.timeControl} · {timing(tournament, Date.now())} · {tournament.players} players
-        </span>
+        {@render summary(tournament)}
         <button
           class="button"
           onclick={() => run(() => api('POST', `/api/tournaments/${tournament.id}/cancel`))}
         >
           Cancel
+        </button>
+      </p>
+    {/each}
+    {#if tournaments.finished.length > 0}
+      <h3>Finished</h3>
+      <p class="muted">
+        The public list leaves out hidden ones, those older than 30 days, and those with fewer than
+        two players.
+      </p>
+    {/if}
+    {#each tournaments.finished as tournament (tournament.id)}
+      {@const { id, hidden } = tournament}
+      <p class="tournament">
+        {@render summary(tournament)}
+        <button
+          class="button"
+          onclick={() =>
+            run(() => api('POST', `/api/admin/tournaments/${id}/hide`, { hidden: !hidden }))}
+        >
+          {hidden ? 'Show again' : 'Hide'}
         </button>
       </p>
     {/each}

@@ -1,0 +1,1 @@
+ALTER TABLE `tournaments` ADD `hidden` integer DEFAULT false NOT NULL;

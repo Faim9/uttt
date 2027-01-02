@@ -224,6 +224,8 @@ export const tournaments = sqliteTable(
     createdBy: integer().references(() => users.id, { onDelete: 'set null' }),
     /** Scheduled by the site's admins (featured in the lobby), not by a player. */
     official: integer({ mode: 'boolean' }).notNull().default(false),
+    /** Taken off the list of finished tournaments by an admin; its page and games stay. */
+    hidden: integer({ mode: 'boolean' }).notNull().default(false),
   },
   (t) => [index('tournaments_starts').on(t.startsAt)],
 );

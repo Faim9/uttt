@@ -17,12 +17,14 @@
   import FollowingList from '#lib/Following.svelte';
   import FriendChallenge from '#lib/FriendChallenge.svelte';
   import GameCard from '#lib/GameCard.svelte';
+  import News from '#lib/News.svelte';
   import { resultText } from '#lib/game.ts';
   import { around, t, tn } from '#lib/i18n.svelte.ts';
   import { learned, newcomer } from '#lib/newcomer.svelte.ts';
   import { search, startSearch, stopSearch } from '#lib/search.svelte.ts';
   import { api, session, socket } from '#lib/session.svelte.ts';
-  import { phaseOf, timing, type Tournament } from '#lib/tournament.ts';
+  import { phaseOf, type Tournament } from '#lib/tournament.ts';
+  import TournamentCard from '#lib/TournamentCard.svelte';
 
   let rated = $state(search.rated);
   let now = $state(Date.now());
@@ -137,6 +139,11 @@
     </p>
   </section>
 
+  <aside class="side">
+    {#if tournament}<div class="arena"><TournamentCard {tournament} {now} /></div>{/if}
+    <div class="news"><News /></div>
+  </aside>
+
   <section class="pairing" aria-label={t('nav.play')}>
     {#if newcomer.show}
       <div class="welcome">
@@ -147,15 +154,6 @@
         <a class="button primary" href="/learn">{t('lobby.learnToPlay')}</a>
         <button class="dismiss" onclick={learned}>{t('lobby.knowRules')}</button>
       </div>
-    {/if}
-
-    {#if tournament}
-      <a class="tournament" href="/tournaments/{tournament.id}">
-        <strong>{tournament.name}</strong>
-        <span>
-          {t('lobby.arena', { timeControl: tournament.timeControl })} · {timing(tournament, now)}
-        </span>
-      </a>
     {/if}
 
     <div class="mode">
@@ -299,15 +297,23 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 19rem;
     grid-template-areas:
-      'intro previews'
+      'intro side'
+      'pairing side'
       'pairing previews';
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     gap: 1.25rem 1.5rem;
     margin-bottom: 2.5rem;
   }
 
   .intro {
     grid-area: intro;
+  }
+
+  .side {
+    grid-area: side;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
   }
 
   h1 {
@@ -518,23 +524,6 @@
     cursor: pointer;
   }
 
-  .tournament {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-    align-items: baseline;
-    padding: 0.6rem 1rem;
-    border: var(--border-width) solid var(--accent);
-    border-radius: var(--radius);
-    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .tournament span {
-    color: var(--muted);
-  }
-
   .pool.other {
     background: var(--raised);
     color: inherit;
@@ -609,10 +598,38 @@
     margin-bottom: 0.4rem;
   }
 
+  @media (min-width: 1400px) {
+    .lobby {
+      grid-template-columns: 19rem minmax(0, 1fr) 22rem;
+      grid-template-areas:
+        'side intro previews'
+        'side pairing previews';
+      grid-template-rows: auto 1fr;
+    }
+
+    .pool {
+      aspect-ratio: 3 / 2;
+    }
+  }
+
   @media (max-width: 860px) {
     .lobby {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'intro' 'pairing' 'previews';
+      grid-template-areas: 'intro' 'arena' 'pairing' 'news' 'previews';
+      grid-template-rows: none;
+    }
+
+    /* The tournament goes above the time controls, the news below them. */
+    .side {
+      display: contents;
+    }
+
+    .arena {
+      grid-area: arena;
+    }
+
+    .news {
+      grid-area: news;
     }
 
     /* The live game and the daily puzzle side by side where there's room (tablets), stacked on phones. */

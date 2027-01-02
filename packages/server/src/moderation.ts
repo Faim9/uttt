@@ -1,9 +1,16 @@
-import { CloseAccountBody, FeedbackBody, RenameBody, ReportBody } from '@uttt/core';
+import {
+  CloseAccountBody,
+  FeedbackBody,
+  HideTournamentBody,
+  RenameBody,
+  ReportBody,
+} from '@uttt/core';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { signedIn, strictLimit, type Services } from './auth.ts';
 
 const UserParams = z.object({ name: z.string().max(20) });
+const TournamentParams = z.object({ id: z.string().max(8) });
 const IdParams = z.object({ id: z.coerce.number().int().positive() });
 
 /**
@@ -172,6 +179,24 @@ export const moderationRoutes =
           return reply.code(404).send({ error: 'No such open feedback' });
         }
         log(admin, 'finish feedback', `#${id}`);
+        return { ok: true };
+      }),
+    );
+
+    app.get(
+      '/api/admin/tournaments',
+      asAdmin(() => store.tournamentList({ all: true })),
+    );
+
+    app.post(
+      '/api/admin/tournaments/:id/hide',
+      asAdmin((admin, request, reply) => {
+        const { id } = TournamentParams.parse(request.params);
+        const { hidden } = HideTournamentBody.parse(request.body);
+        if (!store.hideTournament(id, hidden)) {
+          return reply.code(404).send({ error: 'No such tournament' });
+        }
+        log(admin, hidden ? 'hide tournament' : 'show tournament', id);
         return { ok: true };
       }),
     );

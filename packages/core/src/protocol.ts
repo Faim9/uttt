@@ -150,6 +150,7 @@ export const CorrespondenceBody = z.object({
 });
 
 export const CloseAccountBody = z.object({ reason: z.string().trim().min(1).max(500) });
+export const HideTournamentBody = z.object({ hidden: z.boolean() });
 export const RenameBody = z.object({ username: Username });
 
 /**

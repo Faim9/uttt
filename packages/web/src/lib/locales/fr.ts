@@ -12,6 +12,7 @@ const fr: Messages = {
   'nav.leaderboard': 'Classement',
   'nav.community': 'Communauté',
   'nav.learn': 'Apprendre',
+  'nav.profile': 'Profil',
   'nav.settings': 'Réglages',
   'nav.signIn': 'Se connecter',
   'nav.signUp': "S'inscrire",
@@ -146,6 +147,12 @@ const fr: Messages = {
   'error.twoFactorOn': "L'authentification à deux facteurs est déjà activée",
   'error.timeControl': 'Les cadences vont de 1+0 à 60+30',
   'error.somethingWrong': "Quelque chose s'est mal passé",
+  'news.title': 'Nouveautés',
+  'news.follow': 'Suis-nous :',
+  'news.weekly': "Nouveau : un tournoi d'une heure chaque dimanche, à 21 h de Lisbonne.",
+  'news.rematch':
+    "Le bot d'un joueur est revenu pour une revanche et a battu notre bot maison 6-5.",
+  'news.community': 'Nouvelle page Communauté : vois tous ceux qui jouent ici.',
   'lobby.tagline': 'Neuf grilles, une partie. Chaque coup décide où ton adversaire joue ensuite.',
   'lobby.activity': '{playing} en jeu · {looking} cherchent une partie',
   'lobby.quiet':

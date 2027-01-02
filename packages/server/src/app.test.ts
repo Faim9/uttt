@@ -830,6 +830,38 @@ test('arena tournaments pair the players who are ready, and score their games', 
   expect(list.current[0]).toMatchObject({ official: true, creator: 'admin' });
 });
 
+test('finished tournaments are listed while recent, played in and not hidden by an admin', async () => {
+  const store = new Store(':memory:');
+  const app = await newApp(store);
+  const boss = await admin(app);
+  const alice = await signedUp(app, 'alice');
+  await signedUp(app, 'bob');
+  const ids = ['alice', 'bob'].flatMap((name) => store.userByName(name)?.id ?? []);
+  const finished = (id: string, daysAgo: number, joined: number[]) => {
+    const endsAt = new Date(Date.now() - daysAgo * 86_400_000);
+    const startsAt = new Date(endsAt.getTime() - 3_600_000);
+    store.createTournament({ id, name: id, timeControl: '3+2', rated: true, startsAt, endsAt });
+    joined.forEach((user) => store.joinTournament(id, user));
+  };
+  finished('recent01', 1, ids);
+  finished('empty001', 2, ids.slice(1));
+  finished('old00001', 31, ids);
+
+  const list = async (path: string) =>
+    (await boss.request('GET', path)).json().finished.map((t: { id: string }) => t.id);
+  expect(await list('/api/tournaments')).toEqual(['recent01']);
+  expect(await list('/api/admin/tournaments')).toEqual(['recent01', 'empty001', 'old00001']);
+
+  const hide = (by: typeof boss, hidden: boolean) =>
+    by.request('POST', '/api/admin/tournaments/recent01/hide', { hidden });
+  expect((await hide(alice, true)).statusCode).toBe(403);
+  await hide(boss, true);
+  expect(await list('/api/tournaments')).toEqual([]);
+  expect((await boss.request('GET', '/api/tournaments/recent01')).statusCode).toBe(200);
+  await hide(boss, false);
+  expect(await list('/api/tournaments')).toEqual(['recent01']);
+});
+
 test('players with a confirmed email schedule a few tournaments of their own', async () => {
   const app = await newApp();
   const inHours = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();

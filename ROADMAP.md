@@ -140,6 +140,14 @@ After that, the owner sets priorities:
 - **Search engines:** a title and description per page, a sitemap, the rules as plain text for crawlers that
   don't run the app, and a 404 for pages that don't exist. That last one matters: a previous owner of the
   domain filled it with spam pages, which search engines only forget once they're gone.
+- **What's new:** a home-page card with dated news (`packages/web/src/lib/news.ts`) and links to the social
+  accounts, so the site doesn't look abandoned. News older than 60 days disappears by itself; the social links
+  are in the footer too.
+- **Weekly tournament:** the server keeps the next "Weekly Sunday Arena" scheduled (Sundays 21:00 in Lisbon, one
+  hour, 3+2 rated; `packages/server/src/weekly.ts`), and the home page features it all week. The list of finished
+  tournaments shows at most 10, none older than 30 days or with fewer than two players; admins can hide others.
+- **Header:** five main pages, the rest under "More", and a menu under the player's name. The home page uses three
+  columns on wide screens.
 - **Look and feel:** the home page is the lobby (one click on a time control starts pairing, like lichess),
   in a 3×3 grid of tiles (six time controls, then a friend, the computer, and days per move); beside it, the strongest live game
   (or the last one played) and the daily puzzle as boards you click to watch or solve. Newcomers get a

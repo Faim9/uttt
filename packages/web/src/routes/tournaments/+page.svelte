@@ -39,7 +39,8 @@
     </span>
     <span>{tournament.timeControl} · {t(tournament.rated ? 'game.rated' : 'game.casual')}</span>
     <span class="muted">
-      {timing(tournament, now)} · {tn('tournaments.players', tournament.players)}
+      {timing(tournament, now)}
+      {#if tournament.players > 1}· {tn('tournaments.players', tournament.players)}{/if}
     </span>
   </a>
 {/snippet}

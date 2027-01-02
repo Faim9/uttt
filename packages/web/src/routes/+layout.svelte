@@ -13,7 +13,9 @@
   } from '#lib/i18n.svelte.ts';
   import IncomingChallenges from '#lib/IncomingChallenges.svelte';
   import { install, installApp, watchInstall } from '#lib/install.svelte.ts';
+  import { SOCIALS } from '#lib/news.ts';
   import { loadNewcomer } from '#lib/newcomer.svelte.ts';
+  import Menu from '#lib/Menu.svelte';
   import Logo from '#lib/Logo.svelte';
   import SearchBar from '#lib/SearchBar.svelte';
   import { authenticate, session, socket, startSession } from '#lib/session.svelte.ts';
@@ -25,17 +27,21 @@
   /** The public repository: the AGPL requires offering the source to everyone who uses the site. */
   const SOURCE_URL = 'https://github.com/Faim9/uttt';
 
-  const links = [
+  /** The header shows the main pages and keeps the others in a menu, so newcomers aren't overwhelmed. */
+  const MAIN = [
     { href: '/', label: 'nav.play' },
-    { href: '/watch', label: 'nav.watch' },
     { href: '/puzzles', label: 'nav.puzzles' },
     { href: '/tournaments', label: 'nav.tournaments' },
+    { href: '/watch', label: 'nav.watch' },
+    { href: '/learn', label: 'nav.learn' },
+  ] as const;
+  const OTHERS = [
     { href: '/computer', label: 'nav.computer' },
     { href: '/analysis', label: 'nav.analysis' },
     { href: '/leaderboard', label: 'nav.leaderboard' },
     { href: '/community', label: 'nav.community' },
-    { href: '/learn', label: 'nav.learn' },
   ] as const;
+  const links = [...MAIN, ...OTHERS];
 
   /** Search engines run the app, so pages in the menu say what they are, as the server's titles do. */
   const title = $derived.by(() => {
@@ -106,19 +112,28 @@
 
 <svelte:head><title>{title} · Ultimate Tic-Tac-Toe</title></svelte:head>
 
+{#snippet pages(list: typeof MAIN | typeof OTHERS)}
+  {#each list as { href, label } (href)}
+    <a {href} aria-current={page.url.pathname === href ? 'page' : undefined}>{t(label)}</a>
+  {/each}
+{/snippet}
+
 <header>
   <nav>
     <a class="brand" href="/" aria-label={t('nav.home')}><Logo /> UTTT</a>
     <span class="links wide">
-      {#each links as { href, label } (href)}
-        <a {href} aria-current={page.url.pathname === href ? 'page' : undefined}>{t(label)}</a>
-      {/each}
+      {@render pages(MAIN)}
+      <Menu label={t('nav.more')} current={OTHERS.some(({ href }) => href === page.url.pathname)}>
+        {@render pages(OTHERS)}
+      </Menu>
     </span>
     <span class="account">
       {#if session.user}
-        <a href="/@{session.user.username}">{session.user.username}</a>
-        <a class="wide" href="/account">{t('nav.settings')}</a>
-        <button class="link wide" onclick={signOut}>{t('nav.signOut')}</button>
+        <Menu label={session.user.username}>
+          <a href="/@{session.user.username}">{t('nav.profile')}</a>
+          <a href="/account">{t('nav.settings')}</a>
+          <button class="link" onclick={signOut}>{t('nav.signOut')}</button>
+        </Menu>
       {:else if session.ready}
         <a href="/login">{t('nav.signIn')}</a>
         <a class="button primary wide" href="/signup">{t('nav.signUp')}</a>
@@ -129,7 +144,8 @@
 <SearchBar />
 <IncomingChallenges />
 
-<main>
+<!-- The home page has enough to fill a wide screen; other pages read better narrower. -->
+<main class:full={page.url.pathname === '/'}>
   {@render children()}
 </main>
 
@@ -144,6 +160,11 @@
   <p>
     {free}<a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">GNU AGPL v3</a>{after} ·
     <a href={SOURCE_URL}>{t('footer.source')}</a>
+  </p>
+  <p>
+    {#each SOCIALS as { name, href }, i (name)}
+      {i > 0 ? ' · ' : ''}<a {href} rel="me">{name}</a>
+    {/each}
   </p>
 {/snippet}
 
@@ -212,10 +233,7 @@
       {#each links.filter((link) => !TABS.some((tab) => tab.href === link.href)) as { href, label } (href)}
         <a {href}>{t(label)}</a>
       {/each}
-      {#if session.user}
-        <a href="/account">{t('nav.settings')}</a>
-        <button class="link" onclick={signOut}>{t('nav.signOut')}</button>
-      {:else if session.ready}
+      {#if session.ready && !session.user}
         <a href="/signup">{t('nav.createAccount')}</a>
       {/if}
     </div>
@@ -291,7 +309,6 @@
   }
 
   .link {
-    padding: 0;
     border: 0;
     background: none;
     cursor: pointer;
@@ -301,6 +318,13 @@
     max-width: 1100px;
     margin: 0 auto;
     padding: 1.5rem 1rem;
+  }
+
+  @media (min-width: 1400px) {
+    header nav,
+    main.full {
+      max-width: 1500px;
+    }
   }
 
   footer {
@@ -427,8 +451,7 @@
       display: grid;
     }
 
-    .sheet-links a,
-    .sheet-links .link {
+    .sheet-links a {
       padding: 0.7rem 0.25rem;
       border-bottom: 1px solid var(--border);
       color: var(--text);
